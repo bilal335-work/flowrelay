@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String            @id @default(cuid())
+  email        String            @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  memberships  WorkspaceMember[]
+}
+
+model Workspace {
+  id        String            @id @default(cuid())
+  name      String
+  slug      String            @unique
+  isDemo    Boolean           @default(false)
+  createdAt DateTime          @default(now())
+  members   WorkspaceMember[]
+  endpoints Endpoint[]
+}
+
+model WorkspaceMember {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        String    @default("OWNER")
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+}
+
+model Endpoint {
+  id               String         @id @default(cuid())
+  workspaceId      String
+  name             String
+  slug             String         @unique
+  description      String?
+  signingSecret    String
+  requireSignature Boolean        @default(false)
+  active           Boolean        @default(true)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  workspace        Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  destinations     Destination[]
+  events           WebhookEvent[]
+}
+
+model Destination {
+  id                String     @id @default(cuid())
+  endpointId        String
+  name              String
+  url               String
+  active            Boolean    @default(true)
+  isSimulated       Boolean    @default(false)
+  customHeadersJson String     @default("{}")
+  filterRulesJson   String     @default("[]")
+  fieldMapJson      String     @default("[]")
+  mapMode           String     @default("MERGE")
+  maxAttempts       Int        @default(4)
+  timeoutMs         Int        @default(5000)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+  endpoint          Endpoint   @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  deliveries        Delivery[]
+}
+
+model WebhookEvent {
+  id              String     @id @default(cuid())
+  endpointId      String
+  idempotencyKey  String?
+  sourceIp        String?
+  headersJson     String
+  rawBody         String
+  contentType     String?
+  signatureHeader String?
+  signatureStatus String     @default("UNSIGNED")
+  status          String     @default("QUEUED")
+  receivedAt      DateTime   @default(now())
+  endpoint        Endpoint   @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+  deliveries      Delivery[]
+
+  @@unique([endpointId, idempotencyKey])
+  @@index([endpointId, receivedAt])
+  @@index([status, receivedAt])
+}
+
+model Delivery {
+  id             String            @id @default(cuid())
+  eventId        String
+  destinationId  String
+  idempotencyKey String            @unique
+  status         String            @default("PENDING")
+  attemptCount   Int               @default(0)
+  maxAttempts    Int               @default(4)
+  nextAttemptAt  DateTime          @default(now())
+  lockedAt       DateTime?
+  lastError      String?
+  lastStatusCode Int?
+  deliveredAt    DateTime?
+  replayCount    Int               @default(0)
+  replayPending  Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  event          WebhookEvent      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  destination    Destination       @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  attempts       DeliveryAttempt[]
+
+  @@unique([eventId, destinationId])
+  @@index([status, nextAttemptAt])
+}
+
+model DeliveryAttempt {
+  id                  String   @id @default(cuid())
+  deliveryId          String
+  attemptNumber       Int
+  isReplay            Boolean  @default(false)
+  requestUrl          String
+  requestHeadersJson  String
+  requestBody         String
+  responseStatus      Int?
+  responseBodySnippet String?
+  durationMs          Int
+  success             Boolean
+  errorMessage        String?
+  attemptedAt         DateTime @default(now())
+  delivery            Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  @@index([deliveryId, attemptNumber])
+}
