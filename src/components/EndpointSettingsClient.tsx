@@ -199,15 +199,15 @@ export function EndpointSettingsClient({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[#535865]">
-            <Link href="/endpoints" className="text-[#0f766e] hover:underline">
+          <div className="flex items-center gap-2 text-xs text-[#9aa294]">
+            <Link href="/endpoints" className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline">
               Endpoints
             </Link>
             <span>/</span>
             <span className="font-mono">{endpoint.slug}</span>
           </div>
-          <div className="mt-1 flex items-center gap-2.5">
-            <h1 className="text-lg font-semibold tracking-tight text-[#16181d]">
+          <div className="mt-1 flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
               {endpoint.name} Settings
             </h1>
             <StatusBadge status={endpoint.active ? "ACTIVE" : "PAUSED"} />
@@ -217,7 +217,7 @@ export function EndpointSettingsClient({
         <div className="flex items-center gap-2">
           <Link
             href="/test-sender"
-            className="px-3 py-1.5 text-xs font-medium bg-[#0f766e] hover:bg-[#0c625b] text-[#ffffff] rounded-[3px]"
+            className="px-3 py-1.5 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px]"
           >
             Test This Endpoint
           </Link>
@@ -228,8 +228,8 @@ export function EndpointSettingsClient({
         <div
           className={`px-3.5 py-2.5 text-xs border rounded-[4px] ${
             notice.type === "ok"
-              ? "bg-[#f0fdf4] text-[#166534] border-[#bbf7d0]"
-              : "bg-[#fef2f2] text-[#991b1b] border-[#fecaca]"
+              ? "bg-[#10241a] text-[#4ade80] border-[#1f4d2e]"
+              : "bg-[#2b1414] text-[#f87171] border-[#5c2424]"
           }`}
         >
           {notice.text}
@@ -238,17 +238,17 @@ export function EndpointSettingsClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <section className="lg:col-span-5 space-y-4">
-          <div className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] p-4 space-y-3">
-            <h2 className="text-xs font-mono font-semibold uppercase text-[#16181d]">
+          <div className="bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3">
+            <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
               Ingest URL &amp; Signing Secret
             </h2>
 
             <div>
-              <div className="text-[11px] font-mono text-[#707684] mb-1">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378] mb-1">
                 INBOUND POST PATH
               </div>
               <div className="flex items-center gap-2">
-                <code className="flex-1 px-2.5 py-1.5 text-xs font-mono bg-[#f9f9f6] border border-[#dcdcd6] rounded-[3px] truncate">
+                <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] rounded-[3px] truncate">
                   /api/ingest/{endpoint.slug}
                 </code>
                 <button
@@ -256,7 +256,7 @@ export function EndpointSettingsClient({
                   onClick={() =>
                     void copyValue("url", `/api/ingest/${endpoint.slug}`)
                   }
-                  className="px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] hover:border-[#c4c4bc] rounded-[3px] cursor-pointer"
+                  className="px-2.5 py-1.5 text-xs font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer shrink-0"
                 >
                   {copiedText === "url" ? "Copied" : "Copy"}
                 </button>
@@ -264,34 +264,34 @@ export function EndpointSettingsClient({
             </div>
 
             <div>
-              <div className="text-[11px] font-mono text-[#707684] mb-1">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378] mb-1">
                 HMAC-SHA256 SIGNING SECRET
               </div>
               <div className="flex items-center gap-2">
-                <code className="flex-1 px-2.5 py-1.5 text-xs font-mono bg-[#f9f9f6] border border-[#dcdcd6] rounded-[3px] truncate">
+                <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] rounded-[3px] truncate">
                   {revealSecret ? endpoint.signingSecret : maskedSecret}
                 </code>
                 <button
                   type="button"
                   onClick={() => setRevealSecret((v) => !v)}
-                  className="px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] rounded-[3px] cursor-pointer"
+                  className="px-2.5 py-1.5 text-xs font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer shrink-0"
                 >
                   {revealSecret ? "Hide" : "Reveal"}
                 </button>
                 <button
                   type="button"
                   onClick={() => void copyValue("secret", endpoint.signingSecret)}
-                  className="px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] rounded-[3px] cursor-pointer"
+                  className="px-2.5 py-1.5 text-xs font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer shrink-0"
                 >
                   {copiedText === "secret" ? "Copied" : "Copy"}
                 </button>
               </div>
-              <div className="mt-2 flex items-center justify-between text-[11px] text-[#535865]">
-                <span>Header: X-FlowRelay-Signature: t=...,v1=...</span>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9aa294]">
+                <span className="font-mono break-all">Header: X-FlowRelay-Signature: t=...,v1=...</span>
                 <button
                   type="button"
                   onClick={handleRotateSecret}
-                  className="text-[#991b1b] hover:underline cursor-pointer"
+                  className="text-[#f87171] hover:underline cursor-pointer shrink-0"
                 >
                   Rotate secret
                 </button>
@@ -301,14 +301,14 @@ export function EndpointSettingsClient({
 
           <form
             onSubmit={handleSaveEndpoint}
-            className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] p-4 space-y-3"
+            className="bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3"
           >
-            <h2 className="text-xs font-mono font-semibold uppercase text-[#16181d]">
+            <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
               Endpoint Behavior
             </h2>
 
             <div>
-              <label className="block text-xs font-medium text-[#16181d] mb-1">
+              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Name
               </label>
               <input
@@ -316,54 +316,54 @@ export function EndpointSettingsClient({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#16181d] mb-1">
+              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Description
               </label>
               <textarea
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
               />
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-[#16181d] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#e8eae4] cursor-pointer">
               <input
                 type="checkbox"
                 checked={active}
                 onChange={(e) => setActive(e.target.checked)}
-                className="accent-[#0f766e]"
+                className="accent-[#b7e04a]"
               />
               <span>Endpoint active (accepts inbound webhooks)</span>
             </label>
 
-            <label className="flex items-center gap-2 text-xs text-[#16181d] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#e8eae4] cursor-pointer">
               <input
                 type="checkbox"
                 checked={requireSignature}
                 onChange={(e) => setRequireSignature(e.target.checked)}
-                className="accent-[#0f766e]"
+                className="accent-[#b7e04a]"
               />
               <span>Require valid HMAC signature (reject unsigned with 401)</span>
             </label>
 
-            <div className="pt-2 flex items-center justify-between gap-2 border-t border-[#ecece6]">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#1d211d]">
               <button
                 type="button"
                 onClick={handleDeleteEndpoint}
-                className="px-3 py-1.5 text-xs text-[#991b1b] hover:bg-[#fef2f2] border border-[#fecaca] rounded-[3px] cursor-pointer"
+                className="px-3 py-1.5 text-xs font-mono text-[#f87171] hover:bg-[#2b1414] border border-[#5c2424] rounded-[3px] cursor-pointer"
               >
                 Delete Endpoint
               </button>
               <button
                 type="submit"
                 disabled={savingEndpoint}
-                className="px-3.5 py-1.5 text-xs font-medium bg-[#16181d] hover:bg-[#2a2e37] text-[#ffffff] rounded-[3px] cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 text-xs font-medium bg-[#e8eae4] hover:bg-[#d5d8d0] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
               >
                 {savingEndpoint ? "Saving..." : "Save Settings"}
               </button>
@@ -372,19 +372,19 @@ export function EndpointSettingsClient({
         </section>
 
         <section className="lg:col-span-7 space-y-4">
-          <div className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] overflow-hidden">
-            <div className="px-4 py-2.5 bg-[#f9f9f6] border-b border-[#dcdcd6] flex items-center justify-between">
-              <h2 className="text-xs font-mono font-semibold uppercase text-[#16181d]">
+          <div className="bg-[#111411] border border-[#262b26] rounded-[4px] overflow-hidden">
+            <div className="px-4 py-2.5 bg-[#151815] border-b border-[#262b26] flex items-center justify-between">
+              <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
                 Destinations &amp; Routing Rules ({endpoint.destinations.length})
               </h2>
             </div>
 
             {endpoint.destinations.length === 0 ? (
-              <div className="p-4 text-xs text-[#535865]">
+              <div className="p-4 text-xs text-[#9aa294]">
                 No destinations configured yet. Add one below to forward incoming events.
               </div>
             ) : (
-              <div className="divide-y divide-[#dcdcd6]">
+              <div className="divide-y divide-[#262b26]">
                 {endpoint.destinations.map((dest) => {
                   const headers = parseCustomHeaders(dest.customHeadersJson);
                   const rules = parseFilterRules(dest.filterRulesJson);
@@ -394,17 +394,17 @@ export function EndpointSettingsClient({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-semibold text-[#16181d]">
+                            <span className="text-xs font-semibold text-[#e8eae4]">
                               {dest.name}
                             </span>
                             <StatusBadge status={dest.active ? "ACTIVE" : "PAUSED"} />
                             {dest.isSimulated && (
-                              <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#fffbeb] text-[#92400e] border border-[#fde68a] rounded-[3px]">
+                              <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#2a2110] text-[#fbbf24] border border-[#57451a] rounded-[2px]">
                                 LOCAL SIM
                               </span>
                             )}
                           </div>
-                          <div className="mt-1 text-[11px] font-mono text-[#0f766e] break-all">
+                          <div className="mt-1 text-[11px] font-mono text-[#a7ada3] break-all">
                             POST {dest.url}
                           </div>
                         </div>
@@ -413,30 +413,30 @@ export function EndpointSettingsClient({
                           <button
                             type="button"
                             onClick={() => void handleToggleDestination(dest)}
-                            className="px-2.5 py-1 text-[11px] font-medium bg-[#ffffff] border border-[#dcdcd6] rounded-[3px] cursor-pointer"
+                            className="px-2.5 py-1 text-[11px] font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer"
                           >
                             {dest.active ? "Pause" : "Resume"}
                           </button>
                           <button
                             type="button"
                             onClick={() => void handleDeleteDestination(dest.id)}
-                            className="px-2.5 py-1 text-[11px] text-[#991b1b] border border-[#fecaca] hover:bg-[#fef2f2] rounded-[3px] cursor-pointer"
+                            className="px-2.5 py-1 text-[11px] font-mono text-[#f87171] border border-[#5c2424] hover:bg-[#2b1414] rounded-[3px] cursor-pointer"
                           >
                             Remove
                           </button>
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] font-mono bg-[#f9f9f6] border border-[#ecece6] p-2.5 rounded-[3px]">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] font-mono bg-[#151815] border border-[#1d211d] p-2.5 rounded-[3px]">
                         <div>
-                          <div className="text-[#707684]">RETRY &amp; TIMEOUT</div>
-                          <div className="text-[#16181d] mt-0.5">
+                          <div className="text-[10px] uppercase tracking-wider text-[#7c8378]">RETRY &amp; TIMEOUT</div>
+                          <div className="text-[#e8eae4] mt-0.5">
                             max {dest.maxAttempts} attempts · {dest.timeoutMs}ms
                           </div>
                         </div>
                         <div>
-                          <div className="text-[#707684]">FILTER RULES</div>
-                          <div className="text-[#16181d] mt-0.5">
+                          <div className="text-[10px] uppercase tracking-wider text-[#7c8378]">FILTER RULES</div>
+                          <div className="text-[#e8eae4] mt-0.5 break-words">
                             {rules.length === 0
                               ? "Forward all events"
                               : rules
@@ -445,8 +445,8 @@ export function EndpointSettingsClient({
                           </div>
                         </div>
                         <div>
-                          <div className="text-[#707684]">FIELD MAPPING ({dest.mapMode})</div>
-                          <div className="text-[#16181d] mt-0.5">
+                          <div className="text-[10px] uppercase tracking-wider text-[#7c8378]">FIELD MAPPING ({dest.mapMode})</div>
+                          <div className="text-[#e8eae4] mt-0.5 break-words">
                             {mappings.length === 0
                               ? "Pass-through payload"
                               : mappings
@@ -457,7 +457,7 @@ export function EndpointSettingsClient({
                       </div>
 
                       {Object.keys(headers).length > 0 && (
-                        <div className="text-[11px] font-mono text-[#535865]">
+                        <div className="text-[11px] font-mono text-[#9aa294] break-all">
                           Added headers:{" "}
                           {Object.entries(headers)
                             .map(([k, v]) => `${k}: ${v}`)
@@ -473,20 +473,20 @@ export function EndpointSettingsClient({
 
           <form
             onSubmit={handleAddDestination}
-            className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] p-4 space-y-3.5"
+            className="bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3.5"
           >
-            <div className="flex items-center justify-between">
-              <h2 className="text-xs font-mono font-semibold uppercase text-[#16181d]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
                 Add Destination
               </h2>
-              <span className="text-[11px] text-[#535865]">
+              <span className="text-[11px] font-mono text-[#7c8378]">
                 SSRF guard validates URL &amp; DNS before saving
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#16181d] mb-1">
+                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Destination name
                 </label>
                 <input
@@ -495,11 +495,11 @@ export function EndpointSettingsClient({
                   value={destName}
                   onChange={(e) => setDestName(e.target.value)}
                   placeholder="Warehouse Sync"
-                  className="w-full px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#16181d] mb-1">
+                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Target URL
                 </label>
                 <input
@@ -508,14 +508,14 @@ export function EndpointSettingsClient({
                   value={destUrl}
                   onChange={(e) => setDestUrl(e.target.value)}
                   placeholder="https://hooks.partner.example/inbound"
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#16181d] mb-1">
+                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Max attempts
                 </label>
                 <input
@@ -524,11 +524,11 @@ export function EndpointSettingsClient({
                   max={8}
                   value={destMaxAttempts}
                   onChange={(e) => setDestMaxAttempts(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#16181d] mb-1">
+                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Timeout (ms)
                 </label>
                 <input
@@ -538,11 +538,11 @@ export function EndpointSettingsClient({
                   step={500}
                   value={destTimeoutMs}
                   onChange={(e) => setDestTimeoutMs(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#16181d] mb-1">
+                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Field map mode
                 </label>
                 <select
@@ -552,7 +552,7 @@ export function EndpointSettingsClient({
                       e.target.value === "MAPPED_ONLY" ? "MAPPED_ONLY" : "MERGE"
                     )
                   }
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                 >
                   <option value="MERGE">MERGE (original + mapped)</option>
                   <option value="MAPPED_ONLY">MAPPED_ONLY (mapped keys only)</option>
@@ -561,20 +561,20 @@ export function EndpointSettingsClient({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#16181d] mb-1">
+              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Custom outbound headers (JSON)
               </label>
               <textarea
                 rows={3}
                 value={destHeadersJson}
                 onChange={(e) => setDestHeadersJson(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
               />
             </div>
 
-            <div className="space-y-2 border-t border-[#ecece6] pt-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#16181d]">
+            <div className="space-y-2 border-t border-[#1d211d] pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#e8eae4]">
                   Filter Rules (optional, all rules must match)
                 </span>
                 <button
@@ -585,13 +585,13 @@ export function EndpointSettingsClient({
                       { field: "", operator: "equals", value: "" },
                     ])
                   }
-                  className="text-xs text-[#0f766e] hover:underline cursor-pointer"
+                  className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline cursor-pointer shrink-0"
                 >
                   + Add filter rule
                 </button>
               </div>
               {filterRules.map((rule, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                <div key={idx} className="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
                   <input
                     type="text"
                     placeholder="event"
@@ -601,7 +601,7 @@ export function EndpointSettingsClient({
                         prev.map((r, i) => (i === idx ? { ...r, field: e.target.value } : r))
                       )
                     }
-                    className="col-span-4 px-2 py-1 text-xs font-mono border border-[#dcdcd6] rounded-[3px]"
+                    className="col-span-4 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                   />
                   <select
                     value={rule.operator}
@@ -614,7 +614,7 @@ export function EndpointSettingsClient({
                         )
                       )
                     }
-                    className="col-span-3 px-2 py-1 text-xs font-mono border border-[#dcdcd6] rounded-[3px]"
+                    className="col-span-3 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                   >
                     <option value="equals">equals</option>
                     <option value="not_equals">not_equals</option>
@@ -631,14 +631,14 @@ export function EndpointSettingsClient({
                         prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
                       )
                     }
-                    className="col-span-4 px-2 py-1 text-xs font-mono border border-[#dcdcd6] rounded-[3px] disabled:bg-[#f4f4f1]"
+                    className="col-span-4 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px] disabled:bg-[#151815] disabled:text-[#7c8378]"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       setFilterRules((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="col-span-1 text-xs text-[#991b1b] cursor-pointer"
+                    className="col-span-1 text-xs font-mono text-[#f87171] cursor-pointer"
                   >
                     x
                   </button>
@@ -646,9 +646,9 @@ export function EndpointSettingsClient({
               ))}
             </div>
 
-            <div className="space-y-2 border-t border-[#ecece6] pt-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-[#16181d]">
+            <div className="space-y-2 border-t border-[#1d211d] pt-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[#e8eae4]">
                   Field Mappings (optional JSON path -&gt; target key)
                 </span>
                 <button
@@ -659,13 +659,13 @@ export function EndpointSettingsClient({
                       { sourcePath: "", targetKey: "" },
                     ])
                   }
-                  className="text-xs text-[#0f766e] hover:underline cursor-pointer"
+                  className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline cursor-pointer shrink-0"
                 >
                   + Add field mapping
                 </button>
               </div>
               {fieldMappings.map((mapping, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                <div key={idx} className="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
                   <input
                     type="text"
                     placeholder="order.id"
@@ -677,9 +677,9 @@ export function EndpointSettingsClient({
                         )
                       )
                     }
-                    className="col-span-5 px-2 py-1 text-xs font-mono border border-[#dcdcd6] rounded-[3px]"
+                    className="col-span-5 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                   />
-                  <span className="col-span-1 text-center text-xs font-mono text-[#707684]">
+                  <span className="col-span-1 text-center text-xs font-mono text-[#7c8378]">
                     -&gt;
                   </span>
                   <input
@@ -693,14 +693,14 @@ export function EndpointSettingsClient({
                         )
                       )
                     }
-                    className="col-span-5 px-2 py-1 text-xs font-mono border border-[#dcdcd6] rounded-[3px]"
+                    className="col-span-5 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                   />
                   <button
                     type="button"
                     onClick={() =>
                       setFieldMappings((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="col-span-1 text-xs text-[#991b1b] cursor-pointer"
+                    className="col-span-1 text-xs font-mono text-[#f87171] cursor-pointer"
                   >
                     x
                   </button>
@@ -711,7 +711,7 @@ export function EndpointSettingsClient({
             <button
               type="submit"
               disabled={addingDest}
-              className="px-4 py-2 text-xs font-medium bg-[#0f766e] hover:bg-[#0c625b] text-[#ffffff] rounded-[3px] cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
             >
               {addingDest ? "Validating & Adding..." : "Add Destination"}
             </button>

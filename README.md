@@ -1,3 +1,5 @@
+<img src="docs/logo.svg" alt="FlowRelay logo" width="56" />
+
 # FlowRelay
 
 FlowRelay is a self-hosted webhook and API automation console for small teams. Upstream tools send webhooks to FlowRelay, which verifies HMAC-SHA256 signatures, stores raw requests in SQLite, evaluates destination filtering and field-mapping rules, and delivers payloads with exponential backoff, idempotency keys, dead-letter handling, and SSRF protection.

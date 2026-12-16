@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useState } from "react";
+import { Logo } from "./Logo";
 
 interface ConsoleShellProps {
   workspaceName: string;
@@ -47,65 +48,19 @@ export function ConsoleShell({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f4f4f1] text-[#16181d]">
-      <header className="bg-[#ffffff] border-b border-[#dcdcd6]">
-        <div className="max-w-[1380px] mx-auto px-4 h-12 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-5 min-w-0">
+    <div className="min-h-screen flex flex-col bg-[#0a0c0a] text-[#e8eae4]">
+      <header className="bg-[#111411] border-b border-[#262b26]">
+        <div className="max-w-[1380px] mx-auto px-4 h-11 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-6 min-w-0">
             <Link
               href="/"
-              className="flex items-center gap-2 font-semibold text-sm tracking-tight text-[#16181d] shrink-0"
+              className="flex items-center gap-2 font-semibold text-sm tracking-tight text-[#e8eae4] shrink-0"
             >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 20 20"
-                fill="none"
-                aria-hidden="true"
-                className="text-[#0f766e]"
-              >
-                <rect
-                  x="1.5"
-                  y="1.5"
-                  width="17"
-                  height="17"
-                  rx="2.5"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                />
-                <path
-                  d="M5 7H11.5M11.5 7L9.25 4.75M11.5 7L9.25 9.25"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M15 13H8.5M8.5 13L10.75 10.75M8.5 13L10.75 15.25"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <Logo size={18} />
               <span>FlowRelay</span>
             </Link>
 
-            <div className="hidden md:flex items-center gap-2 border-l border-[#dcdcd6] pl-4 min-w-0">
-              <span className="text-xs font-medium text-[#16181d] truncate max-w-[230px]">
-                {workspaceName}
-              </span>
-              {isDemo ? (
-                <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase bg-[#fffbeb] text-[#92400e] border border-[#fde68a] rounded-[3px] shrink-0">
-                  Fictional Demo
-                </span>
-              ) : (
-                <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase bg-[#f9f9f6] text-[#535865] border border-[#dcdcd6] rounded-[3px] shrink-0">
-                  {role}
-                </span>
-              )}
-            </div>
-
-            <nav className="flex items-center gap-1 ml-2 overflow-x-auto">
+            <nav className="hidden md:flex items-center gap-4 h-11">
               {NAV_ITEMS.map((item) => {
                 const isActive =
                   item.href === "/"
@@ -115,21 +70,15 @@ export function ConsoleShell({
                   <Link
                     key={item.href}
                     href={item.href}
-                    className={`px-2.5 py-1.5 text-xs font-medium rounded-[3px] transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                    className={`h-full inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap ${
                       isActive
-                        ? "bg-[#16181d] text-[#ffffff]"
-                        : "text-[#4e5461] hover:text-[#16181d] hover:bg-[#f4f4f1]"
+                        ? "border-[#b7e04a] text-[#e8eae4]"
+                        : "border-transparent text-[#9aa294] hover:text-[#e8eae4]"
                     }`}
                   >
                     <span>{item.label}</span>
                     {item.href === "/dead-letters" && deadLetterCount > 0 && (
-                      <span
-                        className={`px-1 py-0 text-[10px] font-mono rounded-[2px] ${
-                          isActive
-                            ? "bg-[#991b1b] text-[#ffffff]"
-                            : "bg-[#fef2f2] text-[#991b1b] border border-[#fecaca]"
-                        }`}
-                      >
+                      <span className="px-1 py-0 text-[10px] font-mono bg-[#2b1414] text-[#f87171] border border-[#5c2424] rounded-[2px]">
                         {deadLetterCount}
                       </span>
                     )}
@@ -139,29 +88,70 @@ export function ConsoleShell({
             </nav>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden sm:inline text-xs font-mono text-[#535865]">
+          <div className="flex items-center gap-3 shrink-0 min-w-0">
+            <div className="hidden lg:flex items-center gap-2 text-[11px] font-mono text-[#7c8378] border-r border-[#262b26] pr-3 min-w-0">
+              <span className="truncate max-w-[190px] text-[#9aa294]">
+                {workspaceName}
+              </span>
+              {isDemo ? (
+                <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase bg-[#2a2110] text-[#fbbf24] border border-[#57451a] rounded-[2px] shrink-0">
+                  Fictional Demo
+                </span>
+              ) : (
+                <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase bg-[#151815] text-[#9aa294] border border-[#262b26] rounded-[2px] shrink-0">
+                  {role}
+                </span>
+              )}
+            </div>
+            <span className="hidden sm:inline text-[11px] font-mono text-[#7c8378] truncate max-w-[200px]">
               {userEmail}
             </span>
             <button
               type="button"
               onClick={handleLogout}
               disabled={signingOut}
-              className="px-2.5 py-1 text-xs font-medium text-[#4e5461] hover:text-[#16181d] border border-[#dcdcd6] hover:border-[#c4c4bc] bg-[#ffffff] rounded-[3px] cursor-pointer disabled:opacity-50"
+              className="px-2.5 py-1 text-[11px] font-mono text-[#a7ada3] hover:text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] bg-[#151815] rounded-[3px] cursor-pointer disabled:opacity-50"
             >
               {signingOut ? "Signing out..." : "Sign out"}
             </button>
           </div>
         </div>
 
+        <nav className="md:hidden border-t border-[#262b26] px-2 flex items-center gap-2.5 overflow-x-auto">
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`py-2 inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-normal border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                  isActive
+                    ? "border-[#b7e04a] text-[#e8eae4]"
+                    : "border-transparent text-[#9aa294] hover:text-[#e8eae4]"
+                }`}
+              >
+                <span>{item.label}</span>
+                {item.href === "/dead-letters" && deadLetterCount > 0 && (
+                  <span className="px-1 py-0 text-[10px] font-mono bg-[#2b1414] text-[#f87171] border border-[#5c2424] rounded-[2px]">
+                    {deadLetterCount}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
         {allowLocalDestinations && (
-          <div className="bg-[#f9f9f6] border-t border-[#ecece6] px-4 py-1 text-[11px] text-[#535865]">
+          <div className="bg-[#131613] border-t border-[#1d211d] px-4 py-1 text-[11px] font-mono text-[#7c8378]">
             <div className="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-2">
               <span>
                 Local dev mode: loopback destinations are allowed for built-in simulated receivers. Private LAN and cloud metadata IPs stay blocked.
               </span>
               {isDemo && (
-                <span className="font-mono text-[10px] text-[#707684]">
+                <span className="text-[10px] text-[#7c8378]">
                   WORKSPACE: NORTHFIELD MILLWORK (FICTIONAL DATA)
                 </span>
               )}

@@ -53,62 +53,62 @@ export function EndpointsClient({
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-lg font-semibold tracking-tight text-[#16181d]">
+        <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
           Inbound Endpoints
         </h1>
-        <p className="text-xs text-[#535865]">
+        <p className="text-xs text-[#9aa294]">
           Each endpoint exposes a unique ingest URL and signing secret, then routes verified events to configured destinations.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <section className="lg:col-span-8 bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] overflow-hidden">
-          <div className="px-4 py-2.5 bg-[#f9f9f6] border-b border-[#dcdcd6]">
-            <h2 className="text-xs font-mono font-semibold uppercase text-[#16181d]">
+        <section className="lg:col-span-8 bg-[#111411] border border-[#262b26] rounded-[4px] overflow-hidden">
+          <div className="px-4 py-2.5 bg-[#151815] border-b border-[#262b26]">
+            <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
               Workspace Endpoints ({endpoints.length})
             </h2>
           </div>
 
           {endpoints.length === 0 ? (
-            <div className="p-6 text-xs text-[#535865]">
+            <div className="p-6 text-xs text-[#9aa294]">
               No endpoints yet. Create one using the form on the right.
             </div>
           ) : (
-            <div className="divide-y divide-[#ecece6]">
+            <div className="divide-y divide-[#1d211d]">
               {endpoints.map((ep) => (
                 <div
                   key={ep.id}
-                  className="p-4 flex flex-wrap items-start justify-between gap-3 hover:bg-[#fcfcfa]"
+                  className="p-4 flex flex-wrap items-start justify-between gap-3 hover:bg-[#131613] transition-colors"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <Link
                         href={`/endpoints/${ep.id}`}
-                        className="text-sm font-semibold text-[#16181d] hover:text-[#0f766e]"
+                        className="text-sm font-semibold text-[#e8eae4] hover:text-[#b7e04a]"
                       >
                         {ep.name}
                       </Link>
                       <StatusBadge status={ep.active ? "ACTIVE" : "PAUSED"} />
                       {ep.requireSignature && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#f0fdfa] text-[#0f766e] border border-[#99f6e4] rounded-[3px]">
+                        <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#12241c] text-[#4ade80] border border-[#2a5c44] rounded-[2px]">
                           HMAC REQUIRED
                         </span>
                       )}
                     </div>
-                    <div className="text-xs font-mono text-[#0f766e]">
+                    <div className="text-xs font-mono text-[#a7ada3] break-all">
                       POST /api/ingest/{ep.slug}
                     </div>
                     {ep.description && (
-                      <p className="text-xs text-[#535865]">{ep.description}</p>
+                      <p className="text-xs text-[#9aa294]">{ep.description}</p>
                     )}
-                    <div className="text-[11px] font-mono text-[#707684]">
+                    <div className="text-[11px] font-mono text-[#7c8378]">
                       {ep.destinations.length} destination(s) · {ep._count?.events ?? 0} event(s)
                     </div>
                   </div>
 
                   <Link
                     href={`/endpoints/${ep.id}`}
-                    className="px-3 py-1.5 text-xs font-medium bg-[#ffffff] border border-[#dcdcd6] hover:border-[#c4c4bc] rounded-[3px] shrink-0"
+                    className="px-3 py-1.5 text-xs font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] shrink-0"
                   >
                     Configure
                   </Link>
@@ -118,20 +118,20 @@ export function EndpointsClient({
           )}
         </section>
 
-        <section className="lg:col-span-4 bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] p-4 space-y-3">
-          <h2 className="text-xs font-mono font-semibold uppercase text-[#16181d]">
+        <section className="lg:col-span-4 bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3">
+          <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
             New Inbound Endpoint
           </h2>
 
           {error && (
-            <div className="px-3 py-2 text-xs bg-[#fef2f2] text-[#991b1b] border border-[#fecaca] rounded-[3px]">
+            <div className="px-3 py-2 text-xs bg-[#2b1414] text-[#f87171] border border-[#5c2424] rounded-[3px]">
               {error}
             </div>
           )}
 
           <form onSubmit={handleCreate} className="space-y-3">
             <div>
-              <label className="block text-xs font-medium text-[#16181d] mb-1">
+              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Endpoint name
               </label>
               <input
@@ -140,12 +140,12 @@ export function EndpointsClient({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Billing Sync"
-                className="w-full px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] focus:border-[#0f766e] focus:outline-none rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#16181d] mb-1">
+              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                 URL slug (optional)
               </label>
               <input
@@ -153,12 +153,12 @@ export function EndpointsClient({
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 placeholder="billing-sync"
-                className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#ffffff] border border-[#dcdcd6] focus:border-[#0f766e] focus:outline-none rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#16181d] mb-1">
+              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Description (optional)
               </label>
               <textarea
@@ -166,16 +166,16 @@ export function EndpointsClient({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Receives invoice events from accounting tool."
-                className="w-full px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] focus:border-[#0f766e] focus:outline-none rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
               />
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-[#4e5461] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-[#a7ada3] cursor-pointer">
               <input
                 type="checkbox"
                 checked={requireSignature}
                 onChange={(e) => setRequireSignature(e.target.checked)}
-                className="accent-[#0f766e]"
+                className="accent-[#b7e04a]"
               />
               <span>Reject unsigned webhooks (require valid HMAC)</span>
             </label>
@@ -183,7 +183,7 @@ export function EndpointsClient({
             <button
               type="submit"
               disabled={creating}
-              className="w-full py-2 text-xs font-medium bg-[#0f766e] hover:bg-[#0c625b] text-[#ffffff] rounded-[3px] cursor-pointer disabled:opacity-50"
+              className="w-full py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
             >
               {creating ? "Creating..." : "Create Endpoint"}
             </button>

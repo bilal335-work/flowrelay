@@ -1,9 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { DashboardStats, EndpointRecord, EventRecord } from "@/lib/types";
 import { StatusBadge } from "./StatusBadge";
+
+function subscribeHourlyTick(onStoreChange: () => void): () => void {
+  const timer = setInterval(onStoreChange, 60000);
+  return () => clearInterval(timer);
+}
+
+function getClientHourSnapshot(): number {
+  return Math.floor(Date.now() / 3600000) * 3600000;
+}
+
+function getServerHourSnapshot(): number | null {
+  return null;
+}
 
 interface DashboardClientProps {
   initialStats: DashboardStats;
@@ -93,6 +106,97 @@ export function DashboardClient({
     message: string;
     httpStatus: number;
   } | null>(null);
+  const nowHourMs = useSyncExternalStore(
+    subscribeHourlyTick,
+    getClientHourSnapshot,
+    getServerHourSnapshot
+  );
+
+  const hourlyTicks = useMemo(() => {
+    if (nowHourMs === null) {
+      return Array.from({ length: 24 }, (_, idx) => ({
+        idx,
+        state: "idle" as const,
+        label: "Loading...",
+      }));
+    }
+
+    const latestEventMs = events.reduce((max, evt) => {
+      const ts = new Date(evt.receivedAt).getTime();
+      return Number.isNaN(ts) ? max : Math.max(max, ts);
+    }, 0);
+    const latestHourMs = Math.floor(latestEventMs / 3600000) * 3600000;
+    const endHourMs =
+      latestHourMs >= nowHourMs - 23 * 3600000 ? nowHourMs : latestHourMs;
+    const startHourMs = endHourMs - 23 * 3600000;
+    const buckets = Array.from({ length: 24 }, (_, idx) => ({
+      hourMs: startHourMs + idx * 3600000,
+      okCount: 0,
+      failCount: 0,
+      pendingCount: 0,
+    }));
+
+    for (const evt of events) {
+      const ts = new Date(evt.receivedAt).getTime();
+      if (Number.isNaN(ts)) continue;
+      const evtHourMs = Math.floor(ts / 3600000) * 3600000;
+      const idx = Math.round((evtHourMs - startHourMs) / 3600000);
+      if (idx < 0 || idx >= 24) continue;
+
+      const hasFailure =
+        evt.status === "FAILED" ||
+        evt.status === "PARTIAL" ||
+        evt.status === "REJECTED" ||
+        evt.deliveries.some(
+          (d) => d.status === "FAILED" || d.status === "DEAD_LETTER"
+        );
+      const hasSuccess =
+        evt.status === "DELIVERED" ||
+        evt.deliveries.some((d) => d.status === "DELIVERED");
+
+      if (hasFailure) {
+        buckets[idx].failCount += 1;
+      } else if (hasSuccess) {
+        buckets[idx].okCount += 1;
+      } else {
+        buckets[idx].pendingCount += 1;
+      }
+    }
+
+    return buckets.map((bucket, idx) => {
+      const hourLabel = new Date(bucket.hourMs).toLocaleTimeString([], {
+        hour12: false,
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      if (bucket.failCount > 0) {
+        return {
+          idx,
+          state: "fail" as const,
+          label: `${hourLabel}: ${bucket.failCount} failed, ${bucket.okCount} ok`,
+        };
+      }
+      if (bucket.okCount > 0) {
+        return {
+          idx,
+          state: "ok" as const,
+          label: `${hourLabel}: ${bucket.okCount} delivered`,
+        };
+      }
+      if (bucket.pendingCount > 0) {
+        return {
+          idx,
+          state: "pending" as const,
+          label: `${hourLabel}: ${bucket.pendingCount} queued/filtered`,
+        };
+      }
+      return {
+        idx,
+        state: "idle" as const,
+        label: `${hourLabel}: no events`,
+      };
+    });
+  }, [events, nowHourMs]);
 
   const refreshData = useCallback(async () => {
     try {
@@ -151,13 +255,13 @@ export function DashboardClient({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-[#16181d]">
+          <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
             Operations Console
           </h1>
-          <p className="text-xs text-[#535865]">
+          <p className="text-xs text-[#9aa294]">
             Live metrics computed from stored webhook events and delivery attempts in SQLite.
           </p>
         </div>
@@ -165,122 +269,167 @@ export function DashboardClient({
           <button
             type="button"
             onClick={() => void refreshData()}
-            className="px-2.5 py-1.5 text-xs font-medium bg-[#ffffff] border border-[#dcdcd6] hover:border-[#c4c4bc] rounded-[3px] cursor-pointer"
+            className="px-2.5 py-1.5 text-xs font-mono bg-[#111411] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer"
           >
             Refresh
           </button>
           <Link
             href="/test-sender"
-            className="px-3 py-1.5 text-xs font-medium bg-[#0f766e] hover:bg-[#0c625b] text-[#ffffff] rounded-[3px]"
+            className="px-3 py-1.5 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px]"
           >
             Open Test Sender
           </Link>
         </div>
       </div>
 
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] px-4 py-3">
-          <div className="text-[11px] font-mono uppercase tracking-wide text-[#707684]">
-            Received Events
+      <section className="bg-[#111411] border border-[#262b26] rounded-[4px] overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-[#262b26] [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-[#262b26] lg:[&>*]:border-t-0 lg:[&>*:not(:last-child)]:border-r lg:[&>*]:border-[#262b26]">
+          <div className="px-4 py-3">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378]">
+              Received Events
+            </div>
+            <div className="mt-1 text-2xl font-mono font-semibold tabular-nums text-[#e8eae4]">
+              {stats.received}
+            </div>
           </div>
-          <div className="mt-1 text-2xl font-mono font-semibold text-[#16181d]">
-            {stats.received}
+          <div className="px-4 py-3">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378]">
+              Delivered
+            </div>
+            <div className="mt-1 text-2xl font-mono font-semibold tabular-nums text-[#4ade80]">
+              {stats.delivered}
+            </div>
+          </div>
+          <div className="px-4 py-3">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378]">
+              Retrying / Queued
+            </div>
+            <div className="mt-1 text-2xl font-mono font-semibold tabular-nums text-[#fbbf24]">
+              {stats.retrying}
+            </div>
+          </div>
+          <div className="px-4 py-3">
+            <div className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378]">
+              Failed / Dead Letters
+            </div>
+            <div className="mt-1 flex items-baseline gap-2 flex-wrap">
+              <span className="text-2xl font-mono font-semibold tabular-nums text-[#f87171]">
+                {stats.failed}
+              </span>
+              <span className="text-[11px] font-mono text-[#7c8378]">
+                ({stats.deadLetterCount} dead-lettered)
+              </span>
+            </div>
           </div>
         </div>
-        <div className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] px-4 py-3">
-          <div className="text-[11px] font-mono uppercase tracking-wide text-[#166534]">
-            Delivered
-          </div>
-          <div className="mt-1 text-2xl font-mono font-semibold text-[#166534]">
-            {stats.delivered}
-          </div>
-        </div>
-        <div className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] px-4 py-3">
-          <div className="text-[11px] font-mono uppercase tracking-wide text-[#92400e]">
-            Retrying / Queued
-          </div>
-          <div className="mt-1 text-2xl font-mono font-semibold text-[#92400e]">
-            {stats.retrying}
-          </div>
-        </div>
-        <div className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] px-4 py-3">
-          <div className="text-[11px] font-mono uppercase tracking-wide text-[#991b1b]">
-            Failed / Dead Letters
-          </div>
-          <div className="mt-1 flex items-baseline gap-2">
-            <span className="text-2xl font-mono font-semibold text-[#991b1b]">
-              {stats.failed}
+
+        <div className="border-t border-[#262b26] bg-[#131613] px-4 py-2 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 text-[10px] font-mono uppercase tracking-wider text-[#7c8378]">
+            <span>24H DELIVERY TICKS TO LAST EVENT</span>
+            <span className="hidden sm:inline-flex items-center gap-2">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-2.5 bg-[#4ade80] inline-block rounded-[1px]" />
+                OK
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-2.5 bg-[#f87171] inline-block rounded-[1px]" />
+                FAIL
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-2.5 bg-[#262b26] inline-block rounded-[1px]" />
+                IDLE
+              </span>
             </span>
-            <span className="text-[11px] font-mono text-[#707684]">
-              ({stats.deadLetterCount} dead-lettered)
-            </span>
+          </div>
+          <div
+            className="flex items-center gap-1"
+            role="img"
+            aria-label="Hourly webhook delivery activity over the 24 hours up to the last event"
+          >
+            {hourlyTicks.map((tick) => {
+              const colorClass =
+                tick.state === "fail"
+                  ? "bg-[#f87171]"
+                  : tick.state === "ok"
+                    ? "bg-[#4ade80]"
+                    : tick.state === "pending"
+                      ? "bg-[#fbbf24]"
+                      : "bg-[#262b26]";
+              return (
+                <span
+                  key={tick.idx}
+                  title={tick.label}
+                  className={`w-1.5 sm:w-2 h-3.5 rounded-[1px] ${colorClass}`}
+                />
+              );
+            })}
           </div>
         </div>
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <section className="lg:col-span-8 bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] overflow-hidden">
-          <div className="px-4 py-2.5 bg-[#f9f9f6] border-b border-[#dcdcd6] flex items-center justify-between">
-            <h2 className="text-xs font-mono font-semibold uppercase tracking-wide text-[#16181d]">
+        <section className="lg:col-span-8 bg-[#111411] border border-[#262b26] rounded-[4px] overflow-hidden">
+          <div className="px-4 py-2.5 bg-[#151815] border-b border-[#262b26] flex items-center justify-between">
+            <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
               Recent Webhook Events
             </h2>
             <Link
               href="/events"
-              className="text-xs font-medium text-[#0f766e] hover:underline"
+              className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
             >
               Open Event Inspector -&gt;
             </Link>
           </div>
 
           {events.length === 0 ? (
-            <div className="p-6 text-xs text-[#535865]">
+            <div className="p-6 text-xs text-[#9aa294]">
               No events recorded yet. Use the Test Sender to send a sample webhook.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#dcdcd6] text-[11px] font-mono text-[#707684] bg-[#fcfcfa]">
+                  <tr className="border-b border-[#262b26] text-[10px] font-mono uppercase tracking-wider text-[#7c8378] bg-[#131613]">
                     <th className="py-2 px-3 font-medium">Time</th>
                     <th className="py-2 px-3 font-medium">Event ID</th>
-                    <th className="py-2 px-3 font-medium">Endpoint</th>
-                    <th className="py-2 px-3 font-medium">Sig</th>
+                    <th className="py-2 px-3 font-medium hidden sm:table-cell">Endpoint</th>
+                    <th className="py-2 px-3 font-medium hidden sm:table-cell">Sig</th>
                     <th className="py-2 px-3 font-medium">Status</th>
-                    <th className="py-2 px-3 font-medium">Deliveries</th>
+                    <th className="py-2 px-3 font-medium hidden md:table-cell">Deliveries</th>
                     <th className="py-2 px-3 font-medium text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#ecece6] text-xs">
+                <tbody className="divide-y divide-[#1d211d] text-xs">
                   {events.map((evt) => {
                     const deliveredCount = evt.deliveries.filter(
                       (d) => d.status === "DELIVERED"
                     ).length;
                     return (
-                      <tr key={evt.id} className="hover:bg-[#f9f9f6]">
-                        <td className="py-2 px-3 font-mono text-[11px] text-[#535865] whitespace-nowrap">
+                      <tr key={evt.id} className="hover:bg-[#151815] transition-colors">
+                        <td className="py-2 px-3 font-mono text-[11px] tabular-nums text-[#9aa294] whitespace-nowrap">
                           {formatTime(evt.receivedAt)}
                         </td>
-                        <td className="py-2 px-3 font-mono text-[11px] text-[#16181d]">
+                        <td className="py-2 px-3 font-mono text-[11px] text-[#e8eae4] whitespace-nowrap">
                           {evt.id.slice(0, 14)}
                         </td>
-                        <td className="py-2 px-3 font-mono text-[11px] text-[#4e5461]">
+                        <td className="py-2 px-3 font-mono text-[11px] text-[#a7ada3] whitespace-nowrap hidden sm:table-cell">
                           /{evt.endpoint.slug}
                         </td>
-                        <td className="py-2 px-3">
+                        <td className="py-2 px-3 hidden sm:table-cell">
                           <StatusBadge status={evt.signatureStatus} />
                         </td>
                         <td className="py-2 px-3">
                           <StatusBadge status={evt.status} />
                         </td>
-                        <td className="py-2 px-3 font-mono text-[11px] text-[#535865]">
+                        <td className="py-2 px-3 font-mono text-[11px] tabular-nums text-[#9aa294] whitespace-nowrap hidden md:table-cell">
                           {evt.deliveries.length === 0
                             ? "0 matched"
                             : `${deliveredCount}/${evt.deliveries.length} ok`}
                         </td>
-                        <td className="py-2 px-3 text-right">
+                        <td className="py-2 px-3 text-right whitespace-nowrap">
                           <Link
                             href={`/events?selected=${evt.id}`}
-                            className="text-xs font-medium text-[#0f766e] hover:underline"
+                            className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
                           >
                             Inspect
                           </Link>
@@ -295,24 +444,24 @@ export function DashboardClient({
         </section>
 
         <div className="lg:col-span-4 space-y-4">
-          <section className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] overflow-hidden">
-            <div className="px-4 py-2.5 bg-[#f9f9f6] border-b border-[#dcdcd6] flex items-center justify-between">
-              <h2 className="text-xs font-mono font-semibold uppercase tracking-wide text-[#16181d]">
+          <section className="bg-[#111411] border border-[#262b26] rounded-[4px] overflow-hidden">
+            <div className="px-4 py-2.5 bg-[#151815] border-b border-[#262b26] flex items-center justify-between gap-2">
+              <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
                 Quick Test Sender (Local Sim)
               </h2>
-              <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#fffbeb] text-[#92400e] border border-[#fde68a] rounded-[3px]">
+              <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#2a2110] text-[#fbbf24] border border-[#57451a] rounded-[2px] shrink-0">
                 SIMULATION
               </span>
             </div>
             <div className="p-4 space-y-3">
               <div>
-                <label className="block text-[11px] font-mono text-[#535865] mb-1">
+                <label className="block text-[11px] font-mono text-[#9aa294] mb-1">
                   Target Endpoint
                 </label>
                 <select
                   value={selectedEndpointId}
                   onChange={(e) => setSelectedEndpointId(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] rounded-[3px] font-mono"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px] font-mono"
                 >
                   {endpoints.map((ep) => (
                     <option key={ep.id} value={ep.id}>
@@ -322,13 +471,13 @@ export function DashboardClient({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-mono text-[#535865] mb-1">
+                <label className="block text-[11px] font-mono text-[#9aa294] mb-1">
                   Scenario Preset
                 </label>
                 <select
                   value={presetId}
                   onChange={(e) => setPresetId(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                 >
                   {QUICK_PRESETS.map((preset) => (
                     <option key={preset.id} value={preset.id}>
@@ -341,21 +490,21 @@ export function DashboardClient({
                 type="button"
                 onClick={handleQuickSend}
                 disabled={sending || endpoints.length === 0}
-                className="w-full py-2 text-xs font-medium bg-[#0f766e] hover:bg-[#0c625b] text-[#ffffff] rounded-[3px] cursor-pointer disabled:opacity-50"
+                className="w-full py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
               >
                 {sending ? "Sending signed webhook..." : "Send Test Webhook"}
               </button>
 
               {sendStatus && (
-                <div className="p-2.5 text-xs bg-[#f9f9f6] border border-[#dcdcd6] rounded-[3px] space-y-1">
-                  <div className="font-mono text-[11px] text-[#16181d]">
+                <div className="p-2.5 text-xs bg-[#151815] border border-[#262b26] rounded-[3px] space-y-1">
+                  <div className="font-mono text-[11px] text-[#e8eae4]">
                     HTTP {sendStatus.httpStatus}
                   </div>
-                  <div className="text-[#4e5461]">{sendStatus.message}</div>
+                  <div className="text-[#a7ada3]">{sendStatus.message}</div>
                   {sendStatus.eventId && (
                     <Link
                       href={`/events?selected=${sendStatus.eventId}`}
-                      className="inline-block text-xs font-medium text-[#0f766e] hover:underline"
+                      className="inline-block text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
                     >
                       Watch delivery in Inspector -&gt;
                     </Link>
@@ -365,44 +514,44 @@ export function DashboardClient({
             </div>
           </section>
 
-          <section className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] overflow-hidden">
-            <div className="px-4 py-2.5 bg-[#f9f9f6] border-b border-[#dcdcd6] flex items-center justify-between">
-              <h2 className="text-xs font-mono font-semibold uppercase tracking-wide text-[#16181d]">
+          <section className="bg-[#111411] border border-[#262b26] rounded-[4px] overflow-hidden">
+            <div className="px-4 py-2.5 bg-[#151815] border-b border-[#262b26] flex items-center justify-between">
+              <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
                 Inbound Endpoints
               </h2>
               <Link
                 href="/endpoints"
-                className="text-xs font-medium text-[#0f766e] hover:underline"
+                className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
               >
                 Manage
               </Link>
             </div>
-            <div className="divide-y divide-[#ecece6]">
+            <div className="divide-y divide-[#1d211d]">
               {endpoints.length === 0 ? (
-                <div className="p-4 text-xs text-[#535865]">No endpoints created yet.</div>
+                <div className="p-4 text-xs text-[#9aa294]">No endpoints created yet.</div>
               ) : (
                 endpoints.map((ep) => (
-                  <div key={ep.id} className="p-3.5 flex items-start justify-between gap-2">
+                  <div key={ep.id} className="p-3.5 flex items-start justify-between gap-2 hover:bg-[#151815] transition-colors">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <Link
                           href={`/endpoints/${ep.id}`}
-                          className="text-xs font-semibold text-[#16181d] hover:text-[#0f766e] truncate"
+                          className="text-xs font-semibold text-[#e8eae4] hover:text-[#b7e04a] truncate"
                         >
                           {ep.name}
                         </Link>
                         <StatusBadge status={ep.active ? "ACTIVE" : "PAUSED"} />
                       </div>
-                      <div className="mt-1 text-[11px] font-mono text-[#535865] truncate">
+                      <div className="mt-1 text-[11px] font-mono text-[#9aa294] truncate">
                         /api/ingest/{ep.slug}
                       </div>
-                      <div className="mt-1 text-[11px] text-[#707684]">
+                      <div className="mt-1 text-[11px] font-mono text-[#7c8378]">
                         {ep.destinations.length} destination(s) · {ep._count?.events ?? 0} event(s)
                       </div>
                     </div>
                     <Link
                       href={`/endpoints/${ep.id}`}
-                      className="text-xs text-[#0f766e] hover:underline shrink-0"
+                      className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline shrink-0"
                     >
                       Settings
                     </Link>

@@ -13,8 +13,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-[#f4f4f1] text-[#16181d]">{children}</body>
+    <html lang="en" className="dark">
+      <body className="min-h-screen bg-[#0a0c0a] text-[#e8eae4] overflow-x-hidden">
+        {children}
+      </body>
     </html>
   );
 }

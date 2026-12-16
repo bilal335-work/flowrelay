@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="none">
-  <rect x="1.5" y="1.5" width="17" height="17" rx="3" fill="#ffffff" stroke="#0f766e" stroke-width="1.8" />
-  <path d="M5 7H11.5M11.5 7L9.25 4.75M11.5 7L9.25 9.25" stroke="#0f766e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-  <path d="M15 13H8.5M8.5 13L10.75 10.75M8.5 13L10.75 15.25" stroke="#0f766e" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <rect x="0.5" y="0.5" width="23" height="23" rx="4" fill="#0a0c0a" stroke="#262b26" stroke-width="1" />
+  <rect x="3.5" y="4" width="4" height="4" rx="0.5" fill="#e8eae4" />
+  <path d="M5.5 8V19.5" stroke="#e8eae4" stroke-width="2.5" stroke-linecap="square" />
+  <path d="M5.5 12.5H13.5L18 17.5" stroke="#e8eae4" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" />
+  <rect x="16.5" y="16" width="4" height="4" rx="0.5" fill="#e8eae4" />
+  <path d="M10 6H19.5" stroke="#b7e04a" stroke-width="2.5" stroke-linecap="square" />
+  <path d="M16 2.75L19.75 6L16 9.25" stroke="#b7e04a" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" />
 </svg>

@@ -172,15 +172,15 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg font-semibold tracking-tight text-[#16181d]">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
               Built-in Test Sender
             </h1>
-            <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#fffbeb] text-[#92400e] border border-[#fde68a] rounded-[3px]">
+            <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#2a2110] text-[#fbbf24] border border-[#57451a] rounded-[2px]">
               LOCAL SIMULATION
             </span>
           </div>
-          <p className="text-xs text-[#535865]">
+          <p className="text-xs text-[#9aa294]">
             Send a real HTTP POST to an inbound endpoint and watch signature verification, retries, and simulated receivers run locally.
           </p>
         </div>
@@ -189,16 +189,16 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-6 bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] p-4 space-y-3.5"
+          className="lg:col-span-6 bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3.5"
         >
           <div>
-            <label className="block text-xs font-medium text-[#16181d] mb-1">
+            <label className="block text-xs font-medium text-[#e8eae4] mb-1">
               Scenario Preset
             </label>
             <select
               onChange={(e) => applyPreset(e.target.value)}
               defaultValue="standard-retry"
-              className="w-full px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+              className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
             >
               {PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -210,13 +210,13 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#16181d] mb-1">
+              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Endpoint
               </label>
               <select
                 value={endpointId}
                 onChange={(e) => setEndpointId(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
               >
                 {endpoints.map((ep) => (
                   <option key={ep.id} value={ep.id}>
@@ -227,7 +227,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#16181d] mb-1">
+              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
                 HMAC Signature Mode
               </label>
               <select
@@ -235,7 +235,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                 onChange={(e) =>
                   setSignatureMode(e.target.value as "valid" | "invalid" | "unsigned")
                 }
-                className="w-full px-2.5 py-1.5 text-xs bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
               >
                 <option value="valid">Valid HMAC signature</option>
                 <option value="invalid">Invalid signature (test 401)</option>
@@ -245,17 +245,17 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
           </div>
 
           <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-medium text-[#16181d]">
+            <div className="flex items-center justify-between mb-1 gap-2">
+              <label className="text-xs font-medium text-[#e8eae4]">
                 Idempotency-Key header (optional)
               </label>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() =>
                     setIdempotencyKey(`sim-${Date.now().toString(36)}`)
                   }
-                  className="text-[11px] text-[#0f766e] hover:underline cursor-pointer"
+                  className="text-[11px] font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline cursor-pointer"
                 >
                   Generate key
                 </button>
@@ -263,7 +263,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                   <button
                     type="button"
                     onClick={() => setIdempotencyKey(lastIdempotencyKey)}
-                    className="text-[11px] text-[#535865] hover:underline cursor-pointer"
+                    className="text-[11px] font-mono text-[#9aa294] hover:text-[#e8eae4] hover:underline cursor-pointer"
                   >
                     Reuse last
                   </button>
@@ -275,60 +275,60 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
               value={idempotencyKey}
               onChange={(e) => setIdempotencyKey(e.target.value)}
               placeholder="e.g. order-nf-4102-v1"
-              className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#ffffff] border border-[#dcdcd6] rounded-[3px]"
+              className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#16181d] mb-1">
+            <label className="block text-xs font-medium text-[#e8eae4] mb-1">
               JSON Payload
             </label>
             <textarea
               rows={11}
               value={payload}
               onChange={(e) => setPayload(e.target.value)}
-              className="w-full px-2.5 py-2 text-xs font-mono bg-[#f9f9f6] border border-[#dcdcd6] rounded-[3px]"
+              className="w-full px-2.5 py-2 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
             />
           </div>
 
           <button
             type="submit"
             disabled={sending || endpoints.length === 0}
-            className="w-full py-2 text-xs font-medium bg-[#0f766e] hover:bg-[#0c625b] text-[#ffffff] rounded-[3px] cursor-pointer disabled:opacity-50"
+            className="w-full py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
           >
             {sending ? "Dispatching..." : "Send Test Webhook"}
           </button>
         </form>
 
         <section className="lg:col-span-6 space-y-4">
-          <div className="bg-[#ffffff] border border-[#dcdcd6] rounded-[4px] p-4 space-y-2.5">
-            <h2 className="text-xs font-mono font-semibold uppercase text-[#16181d]">
+          <div className="bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-2.5">
+            <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
               Ingest Response &amp; Live Delivery Trace
             </h2>
 
             {!responseInfo ? (
-              <p className="text-xs text-[#535865]">
+              <p className="text-xs text-[#9aa294]">
                 Fire a test webhook on the left to watch it move through ingest, signature verification, destination filtering, and exponential-backoff retries.
               </p>
             ) : (
               <div className="space-y-3">
-                <div className="p-3 bg-[#f9f9f6] border border-[#dcdcd6] rounded-[3px] text-xs space-y-1">
+                <div className="p-3 bg-[#151815] border border-[#262b26] rounded-[3px] text-xs space-y-1">
                   <div className="flex items-center justify-between font-mono">
-                    <span className="font-semibold text-[#16181d]">
+                    <span className="font-semibold text-[#e8eae4]">
                       HTTP {responseInfo.httpStatus}
                     </span>
                     {responseInfo.deduplicated && <StatusBadge status="DEDUPLICATED" />}
                     {responseInfo.rejected && <StatusBadge status="REJECTED" />}
                   </div>
-                  <div className="font-mono text-[11px] text-[#535865] break-all">
+                  <div className="font-mono text-[11px] text-[#9aa294] break-all">
                     POST {responseInfo.ingestUrl}
                   </div>
-                  <div className="text-[#16181d]">{responseInfo.message}</div>
+                  <div className="text-[#e8eae4]">{responseInfo.message}</div>
                   {responseInfo.eventId && (
                     <div className="pt-1">
                       <Link
                         href={`/events?selected=${responseInfo.eventId}`}
-                        className="text-xs font-medium text-[#0f766e] hover:underline"
+                        className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
                       >
                         Open full event in Inspector -&gt;
                       </Link>
@@ -338,8 +338,8 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
 
                 {trackedEvent && (
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-mono text-[#707684]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[11px] font-mono text-[#7c8378] break-all">
                         EVENT {trackedEvent.id}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -349,7 +349,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                     </div>
 
                     {trackedEvent.deliveries.length === 0 ? (
-                      <div className="p-3 text-xs text-[#535865] bg-[#f9f9f6] border border-[#dcdcd6] rounded-[3px]">
+                      <div className="p-3 text-xs text-[#9aa294] bg-[#151815] border border-[#262b26] rounded-[3px]">
                         No deliveries queued for this event.
                       </div>
                     ) : (
@@ -357,15 +357,15 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                         {trackedEvent.deliveries.map((del) => (
                           <div
                             key={del.id}
-                            className="border border-[#dcdcd6] rounded-[3px] p-3 space-y-2"
+                            className="border border-[#262b26] bg-[#131613] rounded-[3px] p-3 space-y-2"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#16181d]">
+                              <span className="text-xs font-semibold text-[#e8eae4]">
                                 {del.destination.name}
                               </span>
                               <StatusBadge status={del.status} />
                             </div>
-                            <div className="text-[11px] font-mono text-[#535865]">
+                            <div className="text-[11px] font-mono text-[#9aa294] break-words">
                               Attempts: {del.attemptCount}/{del.maxAttempts}
                               {del.lastError ? ` · ${del.lastError}` : ""}
                             </div>
@@ -375,21 +375,21 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                                 {del.attempts.map((att) => (
                                   <div
                                     key={att.id}
-                                    className="px-2.5 py-1.5 text-[11px] font-mono bg-[#f9f9f6] border border-[#ecece6] rounded-[2px] flex items-center justify-between gap-2"
+                                    className="px-2.5 py-1.5 text-[11px] font-mono bg-[#151815] border border-[#1d211d] rounded-[2px] flex items-center justify-between gap-2"
                                   >
                                     <span>
                                       Attempt #{att.attemptNumber}: HTTP{" "}
                                       <strong
                                         className={
                                           att.success
-                                            ? "text-[#166534]"
-                                            : "text-[#991b1b]"
+                                            ? "text-[#4ade80]"
+                                            : "text-[#f87171]"
                                         }
                                       >
                                         {att.responseStatus ?? "ERR"}
                                       </strong>
                                     </span>
-                                    <span className="text-[#707684]">
+                                    <span className="tabular-nums text-[#7c8378]">
                                       {att.durationMs}ms
                                     </span>
                                   </div>
