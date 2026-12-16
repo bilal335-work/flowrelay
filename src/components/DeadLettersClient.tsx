@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { AttemptRecord } from "@/lib/types";
+import { ProgressButton } from "./controls/ProgressButton";
 import { StatusBadge } from "./StatusBadge";
 
 export interface DeadLetterItem {
@@ -152,14 +153,15 @@ export function DeadLettersClient({
                     >
                       Inspect Event
                     </Link>
-                    <button
+                    <ProgressButton
                       type="button"
+                      busy={replayingId === item.id}
+                      busyLabel="Replaying..."
                       onClick={() => void handleReplay(item.id)}
-                      disabled={replayingId === item.id}
-                      className="px-3 py-1.5 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
+                      className="px-3 py-1.5 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px]"
                     >
-                      {replayingId === item.id ? "Replaying..." : "Replay Delivery"}
-                    </button>
+                      Replay Delivery
+                    </ProgressButton>
                   </div>
                 </div>
 

@@ -1,0 +1,136 @@
+"use client";
+
+import { KeyboardEvent, useCallback, useEffect, useLayoutEffect, useRef } from "react";
+
+export interface SegmentedOption<T extends string = string> {
+  value: T;
+  label: string;
+}
+
+interface SegmentedControlProps<T extends string = string> {
+  options: Array<SegmentedOption<T>>;
+  value: T;
+  onChange: (next: T) => void;
+  ariaLabel: string;
+  className?: string;
+}
+
+export function SegmentedControl<T extends string = string>({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+  className = "",
+}: SegmentedControlProps<T>) {
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const pillRef = useRef<HTMLSpanElement | null>(null);
+  const activeIndex = Math.max(
+    0,
+    options.findIndex((opt) => opt.value === value)
+  );
+  const prevIndexRef = useRef<number>(activeIndex);
+
+  const positionPill = useCallback(
+    (animate: boolean, direction: "left" | "right" | "none") => {
+      const pill = pillRef.current;
+      const activeTab = tabRefs.current[activeIndex];
+      if (!pill || !activeTab) return;
+
+      const reduced =
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+      let transition = "none";
+      if (animate && !reduced && direction !== "none") {
+        // Front edge leads while the trailing edge catches up with a short delay.
+        transition =
+          direction === "right"
+            ? "width 180ms cubic-bezier(0.22, 1, 0.36, 1) 0ms, left 220ms cubic-bezier(0.22, 1, 0.36, 1) 50ms"
+            : "left 180ms cubic-bezier(0.22, 1, 0.36, 1) 0ms, width 220ms cubic-bezier(0.22, 1, 0.36, 1) 50ms";
+      }
+
+      pill.style.transition = transition;
+      pill.style.left = `${activeTab.offsetLeft}px`;
+      pill.style.width = `${activeTab.offsetWidth}px`;
+      pill.style.opacity = "1";
+    },
+    [activeIndex]
+  );
+
+  useLayoutEffect(() => {
+    const prevIndex = prevIndexRef.current;
+    prevIndexRef.current = activeIndex;
+
+    if (prevIndex === activeIndex) {
+      positionPill(false, "none");
+      return;
+    }
+
+    const direction = activeIndex > prevIndex ? "right" : "left";
+    positionPill(true, direction);
+  }, [activeIndex, positionPill]);
+
+  useEffect(() => {
+    const handleResize = () => positionPill(false, "none");
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [positionPill]);
+
+  function handleKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
+    if (options.length === 0) return;
+
+    let nextIndex: number | null = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+      nextIndex = (index + 1) % options.length;
+    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+      nextIndex = (index - 1 + options.length) % options.length;
+    } else if (e.key === "Home") {
+      nextIndex = 0;
+    } else if (e.key === "End") {
+      nextIndex = options.length - 1;
+    }
+
+    if (nextIndex === null) return;
+    e.preventDefault();
+    onChange(options[nextIndex].value);
+    tabRefs.current[nextIndex]?.focus();
+  }
+
+  return (
+    <div
+      role="tablist"
+      aria-label={ariaLabel}
+      className={`relative inline-flex items-center p-0.5 bg-[#0d0f0d] border border-[#262b26] rounded-[3px] ${className}`}
+    >
+      <span
+        ref={pillRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0.5 bottom-0.5 rounded-[2px] bg-[#b7e04a]/18 border border-[#b7e04a]/45 opacity-0"
+      />
+      {options.map((opt, idx) => {
+        const isSelected = idx === activeIndex;
+        return (
+          <button
+            key={opt.value}
+            ref={(el) => {
+              tabRefs.current[idx] = el;
+            }}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            tabIndex={isSelected ? 0 : -1}
+            onClick={() => onChange(opt.value)}
+            onKeyDown={(e) => handleKeyDown(e, idx)}
+            className={`relative z-10 px-2 py-0.5 text-[11px] font-mono rounded-[2px] cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7e04a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0d0f0d] ${
+              isSelected
+                ? "text-[#e8eae4]"
+                : "text-[#7c8378] hover:text-[#a7ada3]"
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

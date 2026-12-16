@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { DashboardStats, EndpointRecord, EventRecord } from "@/lib/types";
+import { ProgressButton } from "./controls/ProgressButton";
 import { StatusBadge } from "./StatusBadge";
 
 function subscribeHourlyTick(onStoreChange: () => void): () => void {
@@ -486,14 +487,16 @@ export function DashboardClient({
                   ))}
                 </select>
               </div>
-              <button
+              <ProgressButton
                 type="button"
+                busy={sending}
+                busyLabel="Sending signed webhook..."
+                disabled={endpoints.length === 0}
                 onClick={handleQuickSend}
-                disabled={sending || endpoints.length === 0}
-                className="w-full py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
+                className="w-full py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px]"
               >
-                {sending ? "Sending signed webhook..." : "Send Test Webhook"}
-              </button>
+                Send Test Webhook
+              </ProgressButton>
 
               {sendStatus && (
                 <div className="p-2.5 text-xs bg-[#151815] border border-[#262b26] rounded-[3px] space-y-1">

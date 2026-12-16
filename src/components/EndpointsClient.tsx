@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useState } from "react";
 import { EndpointRecord } from "@/lib/types";
+import { Switch } from "./controls/Switch";
 import { StatusBadge } from "./StatusBadge";
 
 export function EndpointsClient({
@@ -170,15 +171,16 @@ export function EndpointsClient({
               />
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-[#a7ada3] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={requireSignature}
-                onChange={(e) => setRequireSignature(e.target.checked)}
-                className="accent-[#b7e04a]"
-              />
-              <span>Reject unsigned webhooks (require valid HMAC)</span>
-            </label>
+            <Switch
+              checked={requireSignature}
+              onChange={setRequireSignature}
+              className="w-full"
+              label={
+                <span className="text-xs text-[#a7ada3]">
+                  Reject unsigned webhooks (require valid HMAC)
+                </span>
+              }
+            />
 
             <button
               type="submit"

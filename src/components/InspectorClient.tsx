@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EndpointRecord, EventRecord } from "@/lib/types";
+import { ProgressButton } from "./controls/ProgressButton";
+import { SegmentedControl } from "./controls/SegmentedControl";
+import { Switch } from "./controls/Switch";
 import { StatusBadge } from "./StatusBadge";
 
 interface InspectorClientProps {
@@ -43,18 +46,72 @@ export function InspectorClient({
   const [replayingId, setReplayingId] = useState<string | null>(null);
   const [replayFeedback, setReplayFeedback] = useState<string | null>(null);
   const [showRawBody, setShowRawBody] = useState<boolean>(false);
+  const [loadingEvents, setLoadingEvents] = useState<boolean>(false);
+  const [loadCounter, setLoadCounter] = useState<number>(0);
+
+  const fetchSeqRef = useRef<number>(0);
+  const loadingEventsRef = useRef<boolean>(false);
+  const mountedRef = useRef<boolean>(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const fetchEvents = useCallback(
-    async (endpointVal: string = endpointFilter, statusVal: string = statusFilter) => {
-      const params = new URLSearchParams();
-      params.set("limit", "60");
-      if (endpointVal) params.set("endpointId", endpointVal);
-      if (statusVal) params.set("status", statusVal);
+    async (
+      endpointVal: string = endpointFilter,
+      statusVal: string = statusFilter,
+      showSkeleton: boolean = false
+    ) => {
+      const seq = ++fetchSeqRef.current;
+      const startedAt = Date.now();
 
-      const res = await fetch(`/api/events?${params.toString()}`, { cache: "no-store" });
-      if (!res.ok) return;
-      const data = await res.json();
-      setEvents(data.events);
+      if (showSkeleton) {
+        loadingEventsRef.current = true;
+        setLoadingEvents(true);
+      }
+
+      let nextEvents: EventRecord[] | null = null;
+      try {
+        const params = new URLSearchParams();
+        params.set("limit", "60");
+        if (endpointVal) params.set("endpointId", endpointVal);
+        if (statusVal) params.set("status", statusVal);
+
+        const res = await fetch(`/api/events?${params.toString()}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          nextEvents = data.events;
+        }
+      } catch {
+        // Ignore transient fetch errors and let loading state clear cleanly.
+      }
+
+      if (showSkeleton) {
+        const elapsed = Date.now() - startedAt;
+        if (elapsed < 280) {
+          await new Promise((resolve) => setTimeout(resolve, 280 - elapsed));
+        }
+      }
+
+      if (!mountedRef.current || seq !== fetchSeqRef.current) return;
+
+      if (nextEvents !== null) {
+        setEvents(nextEvents);
+        if (showSkeleton) {
+          setLoadCounter((c) => c + 1);
+        }
+      }
+
+      if (showSkeleton) {
+        loadingEventsRef.current = false;
+        setLoadingEvents(false);
+      }
     },
     [endpointFilter, statusFilter]
   );
@@ -62,10 +119,11 @@ export function InspectorClient({
   useEffect(() => {
     if (!autoPoll) return;
     const timer = setInterval(() => {
-      void fetchEvents();
+      if (loadingEventsRef.current) return;
+      void fetchEvents(endpointFilter, statusFilter, false);
     }, 2000);
     return () => clearInterval(timer);
-  }, [autoPoll, fetchEvents]);
+  }, [autoPoll, endpointFilter, fetchEvents, statusFilter]);
 
   const selectedEvent = useMemo(() => {
     return events.find((e) => e.id === selectedId) ?? events[0] ?? null;
@@ -84,7 +142,7 @@ export function InspectorClient({
       } else {
         setReplayFeedback(data.message || "Replay executed.");
       }
-      await fetchEvents();
+      await fetchEvents(endpointFilter, statusFilter, false);
     } catch {
       setReplayFeedback("Network error while requesting replay.");
     } finally {
@@ -110,7 +168,7 @@ export function InspectorClient({
             onChange={(e) => {
               const next = e.target.value;
               setEndpointFilter(next);
-              void fetchEvents(next, statusFilter);
+              void fetchEvents(next, statusFilter, true);
             }}
             aria-label="Filter by endpoint"
             className="px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
@@ -128,7 +186,7 @@ export function InspectorClient({
             onChange={(e) => {
               const next = e.target.value;
               setStatusFilter(next);
-              void fetchEvents(endpointFilter, next);
+              void fetchEvents(endpointFilter, next, true);
             }}
             aria-label="Filter by status"
             className="px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px] font-mono"
@@ -143,19 +201,16 @@ export function InspectorClient({
             <option value="REJECTED">REJECTED</option>
           </select>
 
-          <label className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs bg-[#111411] text-[#a7ada3] border border-[#262b26] rounded-[3px] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={autoPoll}
-              onChange={(e) => setAutoPoll(e.target.checked)}
-              className="accent-[#b7e04a]"
-            />
-            <span>Auto-poll (2s)</span>
-          </label>
+          <Switch
+            checked={autoPoll}
+            onChange={setAutoPoll}
+            className="px-2.5 py-1.5 text-xs bg-[#111411] text-[#a7ada3] border border-[#262b26] rounded-[3px]"
+            label={<span>Auto-poll (2s)</span>}
+          />
 
           <button
             type="button"
-            onClick={() => void fetchEvents()}
+            onClick={() => void fetchEvents(endpointFilter, statusFilter, true)}
             className="px-2.5 py-1.5 text-xs font-mono bg-[#111411] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer"
           >
             Refresh
@@ -169,60 +224,94 @@ export function InspectorClient({
             <span>EVENTS ({events.length})</span>
             <span>NEWEST FIRST</span>
           </div>
-          {events.length === 0 ? (
-            <div className="p-4 text-xs text-[#9aa294]">
-              No matching events found. Try clearing filters or sending a webhook in{" "}
-              <Link href="/test-sender" className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline">
-                Test Sender
-              </Link>
-              .
-            </div>
-          ) : (
-            <div className="divide-y divide-[#1d211d] max-h-[720px] overflow-y-auto">
-              {events.map((evt) => {
-                const isSelected = selectedEvent?.id === evt.id;
-                return (
-                  <button
-                    key={evt.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedId(evt.id);
-                      setReplayFeedback(null);
-                    }}
-                    className={`w-full text-left px-3.5 py-2.5 transition-colors cursor-pointer ${
-                      isSelected ? "bg-[#12241c] border-l-2 border-l-[#b7e04a]" : "hover:bg-[#151815]"
-                    }`}
-                  >
+          <div aria-busy={loadingEvents}>
+            {loadingEvents ? (
+              <div className="divide-y divide-[#1d211d]">
+                <span className="sr-only" role="status">
+                  Loading events
+                </span>
+                {Array.from({ length: 5 }, (_, idx) => (
+                  <div key={idx} className="px-3.5 py-2.5 space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-medium text-[#e8eae4] truncate">
-                        {evt.id}
-                      </span>
-                      <StatusBadge status={evt.status} />
+                      <span className="fr-skeleton h-3 w-36 rounded-[2px]" />
+                      <span className="fr-skeleton h-4 w-16 rounded-[2px]" />
                     </div>
-                    <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#9aa294]">
-                      <span className="font-mono truncate">/{evt.endpoint.slug}</span>
-                      <span className="font-mono tabular-nums text-[#7c8378] shrink-0">
-                        {new Date(evt.receivedAt).toLocaleTimeString([], {
-                          hour12: false,
-                          hour: "2-digit",
-                          minute: "2-digit",
-                          second: "2-digit",
-                        })}
-                      </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="fr-skeleton h-3 w-24 rounded-[2px]" />
+                      <span className="fr-skeleton h-3 w-14 rounded-[2px]" />
                     </div>
-                    <div className="mt-1 flex items-center justify-between text-[11px]">
-                      <span className="text-[#7c8378]">
-                        Sig: <span className="font-mono">{evt.signatureStatus}</span>
-                      </span>
-                      <span className="font-mono text-[#9aa294]">
-                        {evt.deliveries.length} dest
-                      </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="fr-skeleton h-3 w-20 rounded-[2px]" />
+                      <span className="fr-skeleton h-3 w-12 rounded-[2px]" />
                     </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+                  </div>
+                ))}
+              </div>
+            ) : events.length === 0 ? (
+              <div
+                key={loadCounter}
+                className={`p-4 text-xs text-[#9aa294]${
+                  loadCounter > 0 ? " fr-handoff-in" : ""
+                }`}
+              >
+                No matching events found. Try clearing filters or sending a webhook in{" "}
+                <Link href="/test-sender" className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline">
+                  Test Sender
+                </Link>
+                .
+              </div>
+            ) : (
+              <div
+                key={loadCounter}
+                className={`divide-y divide-[#1d211d] max-h-[720px] overflow-y-auto${
+                  loadCounter > 0 ? " fr-handoff-in" : ""
+                }`}
+              >
+                {events.map((evt) => {
+                  const isSelected = selectedEvent?.id === evt.id;
+                  return (
+                    <button
+                      key={evt.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedId(evt.id);
+                        setReplayFeedback(null);
+                      }}
+                      className={`w-full text-left px-3.5 py-2.5 transition-colors cursor-pointer ${
+                        isSelected ? "bg-[#12241c] border-l-2 border-l-[#b7e04a]" : "hover:bg-[#151815]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] font-medium text-[#e8eae4] truncate">
+                          {evt.id}
+                        </span>
+                        <StatusBadge status={evt.status} />
+                      </div>
+                      <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-[#9aa294]">
+                        <span className="font-mono truncate">/{evt.endpoint.slug}</span>
+                        <span className="font-mono tabular-nums text-[#7c8378] shrink-0">
+                          {new Date(evt.receivedAt).toLocaleTimeString([], {
+                            hour12: false,
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            second: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                      <div className="mt-1 flex items-center justify-between text-[11px]">
+                        <span className="text-[#7c8378]">
+                          Sig: <span className="font-mono">{evt.signatureStatus}</span>
+                        </span>
+                        <span className="font-mono text-[#9aa294]">
+                          {evt.deliveries.length} dest
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </aside>
 
         <section className="lg:col-span-8 space-y-4">
@@ -299,14 +388,16 @@ export function InspectorClient({
                             </div>
                           </div>
 
-                          <button
+                          <ProgressButton
                             type="button"
+                            busy={replayingId === del.id}
+                            busyLabel="Replaying..."
+                            disabled={del.status === "PROCESSING"}
                             onClick={() => void handleReplay(del.id)}
-                            disabled={replayingId === del.id || del.status === "PROCESSING"}
-                            className="px-3 py-1.5 text-xs font-medium bg-[#e8eae4] hover:bg-[#d5d8d0] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50 shrink-0"
+                            className="px-3 py-1.5 text-xs font-medium bg-[#e8eae4] hover:bg-[#d5d8d0] text-[#0a0c0a] rounded-[3px] shrink-0"
                           >
-                            {replayingId === del.id ? "Replaying..." : "Replay Delivery"}
-                          </button>
+                            Replay Delivery
+                          </ProgressButton>
                         </div>
 
                         {del.lastError && del.status !== "DELIVERED" && (
@@ -376,13 +467,15 @@ export function InspectorClient({
                     <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
                       Inbound Payload
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowRawBody((v) => !v)}
-                      className="text-[11px] font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline cursor-pointer"
-                    >
-                      {showRawBody ? "Formatted" : "Raw"}
-                    </button>
+                    <SegmentedControl
+                      ariaLabel="Payload format"
+                      options={[
+                        { value: "formatted", label: "Formatted" },
+                        { value: "raw", label: "Raw" },
+                      ]}
+                      value={showRawBody ? "raw" : "formatted"}
+                      onChange={(next) => setShowRawBody(next === "raw")}
+                    />
                   </div>
                   <pre className="p-3.5 text-[11px] font-mono text-[#e8eae4] overflow-x-auto max-h-72 leading-relaxed bg-[#0d0f0d]">
                     {showRawBody

@@ -12,6 +12,8 @@ import {
   parseFilterRules,
 } from "@/lib/rules";
 import { DestinationRecord, EndpointRecord } from "@/lib/types";
+import { HoldToConfirmButton } from "./controls/HoldToConfirmButton";
+import { Switch } from "./controls/Switch";
 import { StatusBadge } from "./StatusBadge";
 
 export function EndpointSettingsClient({
@@ -332,34 +334,36 @@ export function EndpointSettingsClient({
               />
             </div>
 
-            <label className="flex items-center gap-2 text-xs text-[#e8eae4] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={active}
-                onChange={(e) => setActive(e.target.checked)}
-                className="accent-[#b7e04a]"
-              />
-              <span>Endpoint active (accepts inbound webhooks)</span>
-            </label>
+            <Switch
+              checked={active}
+              onChange={setActive}
+              className="w-full"
+              label={
+                <span className="text-xs text-[#e8eae4]">
+                  Endpoint active (accepts inbound webhooks)
+                </span>
+              }
+            />
 
-            <label className="flex items-center gap-2 text-xs text-[#e8eae4] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={requireSignature}
-                onChange={(e) => setRequireSignature(e.target.checked)}
-                className="accent-[#b7e04a]"
-              />
-              <span>Require valid HMAC signature (reject unsigned with 401)</span>
-            </label>
+            <Switch
+              checked={requireSignature}
+              onChange={setRequireSignature}
+              className="w-full"
+              label={
+                <span className="text-xs text-[#e8eae4]">
+                  Require valid HMAC signature (reject unsigned with 401)
+                </span>
+              }
+            />
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#1d211d]">
-              <button
-                type="button"
-                onClick={handleDeleteEndpoint}
+              <HoldToConfirmButton
+                label="Delete Endpoint"
+                armedLabel="Press again to delete"
+                onConfirm={handleDeleteEndpoint}
+                ariaLabel={`Delete endpoint ${endpoint.name}`}
                 className="px-3 py-1.5 text-xs font-mono text-[#f87171] hover:bg-[#2b1414] border border-[#5c2424] rounded-[3px] cursor-pointer"
-              >
-                Delete Endpoint
-              </button>
+              />
               <button
                 type="submit"
                 disabled={savingEndpoint}
@@ -409,21 +413,24 @@ export function EndpointSettingsClient({
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => void handleToggleDestination(dest)}
-                            className="px-2.5 py-1 text-[11px] font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer"
-                          >
-                            {dest.active ? "Pause" : "Resume"}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteDestination(dest.id)}
+                        <div className="flex items-center gap-3 shrink-0">
+                          <Switch
+                            checked={dest.active}
+                            onChange={() => void handleToggleDestination(dest)}
+                            ariaLabel={`${dest.name} active`}
+                            label={
+                              <span className="text-[11px] font-mono text-[#a7ada3]">
+                                {dest.active ? "Active" : "Paused"}
+                              </span>
+                            }
+                          />
+                          <HoldToConfirmButton
+                            label="Remove"
+                            armedLabel="Confirm remove"
+                            onConfirm={() => void handleDeleteDestination(dest.id)}
+                            ariaLabel={`Remove destination ${dest.name}`}
                             className="px-2.5 py-1 text-[11px] font-mono text-[#f87171] border border-[#5c2424] hover:bg-[#2b1414] rounded-[3px] cursor-pointer"
-                          >
-                            Remove
-                          </button>
+                          />
                         </div>
                       </div>
 

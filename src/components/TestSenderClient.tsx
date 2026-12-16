@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { EndpointRecord, EventRecord } from "@/lib/types";
+import { ProgressButton } from "./controls/ProgressButton";
 import { StatusBadge } from "./StatusBadge";
 
 const PRESETS = [
@@ -291,13 +292,15 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
             />
           </div>
 
-          <button
+          <ProgressButton
             type="submit"
-            disabled={sending || endpoints.length === 0}
-            className="w-full py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
+            busy={sending}
+            busyLabel="Dispatching..."
+            disabled={endpoints.length === 0}
+            className="w-full py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px]"
           >
-            {sending ? "Dispatching..." : "Send Test Webhook"}
-          </button>
+            Send Test Webhook
+          </ProgressButton>
         </form>
 
         <section className="lg:col-span-6 space-y-4">
