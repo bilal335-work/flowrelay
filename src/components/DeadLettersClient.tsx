@@ -83,7 +83,7 @@ export function DeadLettersClient({
           <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
             Dead Letter Queue
           </h1>
-          <p className="text-xs text-[#9aa294]">
+          <p className="text-xs text-[#9aa294] max-w-[65ch]">
             Deliveries that exhausted every automatic exponential-backoff retry. Replay any item once the downstream receiver recovers.
           </p>
         </div>

@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function EventsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ selected?: string }>;
+  searchParams: Promise<{ selected?: string; endpoint?: string; status?: string }>;
 }) {
   const session = await getSession();
   if (!session) {
@@ -35,6 +35,8 @@ export default async function EventsPage({
         initialEvents={events}
         endpoints={endpoints}
         initialSelectedId={resolvedParams.selected}
+        initialEndpointFilter={resolvedParams.endpoint}
+        initialStatusFilter={resolvedParams.status}
       />
     </ConsoleShell>
   );

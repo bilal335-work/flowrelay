@@ -12,6 +12,8 @@ interface InspectorClientProps {
   initialEvents: EventRecord[];
   endpoints: EndpointRecord[];
   initialSelectedId?: string;
+  initialEndpointFilter?: string;
+  initialStatusFilter?: string;
 }
 
 function prettyJson(raw: string): string {
@@ -35,22 +37,26 @@ export function InspectorClient({
   initialEvents,
   endpoints,
   initialSelectedId,
+  initialEndpointFilter = "",
+  initialStatusFilter = "",
 }: InspectorClientProps) {
+  const hasInitialFilter = Boolean(initialEndpointFilter || initialStatusFilter);
   const [events, setEvents] = useState<EventRecord[]>(initialEvents);
-  const [endpointFilter, setEndpointFilter] = useState<string>("");
-  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [endpointFilter, setEndpointFilter] = useState<string>(initialEndpointFilter);
+  const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter);
   const [selectedId, setSelectedId] = useState<string>(
-    initialSelectedId || initialEvents[0]?.id || ""
+    initialSelectedId || (hasInitialFilter ? "" : initialEvents[0]?.id || "")
   );
   const [autoPoll, setAutoPoll] = useState<boolean>(true);
   const [replayingId, setReplayingId] = useState<string | null>(null);
   const [replayFeedback, setReplayFeedback] = useState<string | null>(null);
   const [showRawBody, setShowRawBody] = useState<boolean>(false);
-  const [loadingEvents, setLoadingEvents] = useState<boolean>(false);
+  const [loadingEvents, setLoadingEvents] = useState<boolean>(hasInitialFilter);
   const [loadCounter, setLoadCounter] = useState<number>(0);
+  const [loadFailed, setLoadFailed] = useState<boolean>(false);
 
   const fetchSeqRef = useRef<number>(0);
-  const loadingEventsRef = useRef<boolean>(false);
+  const loadingEventsRef = useRef<boolean>(hasInitialFilter);
   const mountedRef = useRef<boolean>(true);
 
   useEffect(() => {
@@ -103,9 +109,13 @@ export function InspectorClient({
 
       if (nextEvents !== null) {
         setEvents(nextEvents);
+        setLoadFailed(false);
         if (showSkeleton) {
           setLoadCounter((c) => c + 1);
         }
+      } else {
+        // Keep any stale list on screen, the empty state explains the failure.
+        setLoadFailed(true);
       }
 
       if (showSkeleton) {
@@ -124,6 +134,64 @@ export function InspectorClient({
     }, 2000);
     return () => clearInterval(timer);
   }, [autoPoll, endpointFilter, fetchEvents, statusFilter]);
+
+  useEffect(() => {
+    if (!initialEndpointFilter && !initialStatusFilter) return;
+
+    const seq = ++fetchSeqRef.current;
+    const startedAt = Date.now();
+    const params = new URLSearchParams();
+    params.set("limit", "60");
+    if (initialEndpointFilter) params.set("endpointId", initialEndpointFilter);
+    if (initialStatusFilter) params.set("status", initialStatusFilter);
+
+    let active = true;
+    (async () => {
+      let nextEvents: EventRecord[] | null = null;
+      try {
+        const res = await fetch(`/api/events?${params.toString()}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          nextEvents = data.events;
+        }
+      } catch {
+        // Ignore transient fetch errors and let loading state clear cleanly.
+      }
+
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 280) {
+        await new Promise((resolve) => setTimeout(resolve, 280 - elapsed));
+      }
+
+      if (!active || !mountedRef.current || seq !== fetchSeqRef.current) return;
+
+      if (nextEvents !== null) {
+        setEvents(nextEvents);
+        setLoadFailed(false);
+        setLoadCounter((c) => c + 1);
+      } else {
+        setLoadFailed(true);
+      }
+      loadingEventsRef.current = false;
+      setLoadingEvents(false);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [initialEndpointFilter, initialStatusFilter]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (endpointFilter) params.set("endpoint", endpointFilter);
+    if (statusFilter) params.set("status", statusFilter);
+    if (selectedId) params.set("selected", selectedId);
+    const qs = params.toString();
+    const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+    window.history.replaceState(null, "", nextUrl);
+  }, [endpointFilter, statusFilter, selectedId]);
 
   const selectedEvent = useMemo(() => {
     return events.find((e) => e.id === selectedId) ?? events[0] ?? null;
@@ -157,7 +225,7 @@ export function InspectorClient({
           <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
             Event Inspector
           </h1>
-          <p className="text-xs text-[#9aa294]">
+          <p className="text-xs text-[#9aa294] max-w-[65ch]">
             Inspect raw inbound payloads, signature verification, headers, and outbound delivery attempts.
           </p>
         </div>
@@ -250,15 +318,52 @@ export function InspectorClient({
             ) : events.length === 0 ? (
               <div
                 key={loadCounter}
-                className={`p-4 text-xs text-[#9aa294]${
+                className={`p-4 text-xs text-[#9aa294] space-y-2.5${
                   loadCounter > 0 ? " fr-handoff-in" : ""
                 }`}
               >
-                No matching events found. Try clearing filters or sending a webhook in{" "}
-                <Link href="/test-sender" className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline">
-                  Test Sender
-                </Link>
-                .
+                {loadFailed ? (
+                  <>
+                    <p>
+                      Could not load events. Check your connection, then retry.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void fetchEvents(endpointFilter, statusFilter, true)
+                      }
+                      className="px-2.5 py-1 text-xs font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  </>
+                ) : endpointFilter || statusFilter ? (
+                  <>
+                    <p>No events match these filters.</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEndpointFilter("");
+                        setStatusFilter("");
+                        void fetchEvents("", "", true);
+                      }}
+                      className="px-2.5 py-1 text-xs font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer"
+                    >
+                      Clear filters
+                    </button>
+                  </>
+                ) : (
+                  <p>
+                    No events yet. Send a sample webhook in{" "}
+                    <Link
+                      href="/test-sender"
+                      className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
+                    >
+                      Test Sender
+                    </Link>
+                    .
+                  </p>
+                )}
               </div>
             ) : (
               <div
@@ -273,6 +378,7 @@ export function InspectorClient({
                     <button
                       key={evt.id}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => {
                         setSelectedId(evt.id);
                         setReplayFeedback(null);
@@ -282,7 +388,11 @@ export function InspectorClient({
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-medium text-[#e8eae4] truncate">
+                        <span
+                          className={`font-mono text-[11px] text-[#e8eae4] truncate ${
+                            isSelected ? "font-semibold" : "font-medium"
+                          }`}
+                        >
                           {evt.id}
                         </span>
                         <StatusBadge status={evt.status} />
@@ -388,16 +498,23 @@ export function InspectorClient({
                             </div>
                           </div>
 
-                          <ProgressButton
-                            type="button"
-                            busy={replayingId === del.id}
-                            busyLabel="Replaying..."
-                            disabled={del.status === "PROCESSING"}
-                            onClick={() => void handleReplay(del.id)}
-                            className="px-3 py-1.5 text-xs font-medium bg-[#e8eae4] hover:bg-[#d5d8d0] text-[#0a0c0a] rounded-[3px] shrink-0"
-                          >
-                            Replay Delivery
-                          </ProgressButton>
+                          <div className="flex flex-col items-end gap-1 shrink-0">
+                            <ProgressButton
+                              type="button"
+                              busy={replayingId === del.id}
+                              busyLabel="Replaying..."
+                              disabled={del.status === "PROCESSING"}
+                              onClick={() => void handleReplay(del.id)}
+                              className="px-3 py-1.5 text-xs font-medium bg-[#e8eae4] hover:bg-[#d5d8d0] text-[#0a0c0a] rounded-[3px] shrink-0"
+                            >
+                              Replay Delivery
+                            </ProgressButton>
+                            {del.status === "PROCESSING" && (
+                              <span className="text-[11px] text-[#9aa294]">
+                                Delivery in progress, replay unlocks when it finishes.
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         {del.lastError && del.status !== "DELIVERED" && (

@@ -93,6 +93,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
   );
   const [idempotencyKey, setIdempotencyKey] = useState<string>("");
   const [lastIdempotencyKey, setLastIdempotencyKey] = useState<string>("");
+  const [payloadError, setPayloadError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [responseInfo, setResponseInfo] = useState<{
     httpStatus: number;
@@ -127,12 +128,24 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
     const matchingEndpoint = endpoints.find((ep) => ep.slug === preset.endpointSlug);
     if (matchingEndpoint) setEndpointId(matchingEndpoint.id);
     setPayload(preset.payload);
+    setPayloadError(null);
     setSignatureMode(preset.signatureMode);
   }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!endpointId) return;
+
+    try {
+      JSON.parse(payload);
+    } catch {
+      setPayloadError(
+        "Payload is not valid JSON. Check commas, brackets, and double quotes, then try again."
+      );
+      return;
+    }
+
+    setPayloadError(null);
     setSending(true);
     setResponseInfo(null);
 
@@ -181,7 +194,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
               LOCAL SIMULATION
             </span>
           </div>
-          <p className="text-xs text-[#9aa294]">
+          <p className="text-xs text-[#9aa294] max-w-[65ch]">
             Send a real HTTP POST to an inbound endpoint and watch signature verification, retries, and simulated receivers run locally.
           </p>
         </div>
@@ -193,10 +206,11 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
           className="lg:col-span-6 bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3.5"
         >
           <div>
-            <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+            <label htmlFor="test-sender-preset" className="block text-xs font-medium text-[#e8eae4] mb-1">
               Scenario Preset
             </label>
             <select
+              id="test-sender-preset"
               onChange={(e) => applyPreset(e.target.value)}
               defaultValue="standard-retry"
               className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
@@ -211,10 +225,11 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="test-sender-endpoint" className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Endpoint
               </label>
               <select
+                id="test-sender-endpoint"
                 value={endpointId}
                 onChange={(e) => setEndpointId(e.target.value)}
                 className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
@@ -228,10 +243,11 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="test-sender-signature-mode" className="block text-xs font-medium text-[#e8eae4] mb-1">
                 HMAC Signature Mode
               </label>
               <select
+                id="test-sender-signature-mode"
                 value={signatureMode}
                 onChange={(e) =>
                   setSignatureMode(e.target.value as "valid" | "invalid" | "unsigned")
@@ -247,7 +263,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
 
           <div>
             <div className="flex items-center justify-between mb-1 gap-2">
-              <label className="text-xs font-medium text-[#e8eae4]">
+              <label htmlFor="test-sender-idempotency-key" className="text-xs font-medium text-[#e8eae4]">
                 Idempotency-Key header (optional)
               </label>
               <div className="flex items-center gap-2 shrink-0">
@@ -272,6 +288,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
               </div>
             </div>
             <input
+              id="test-sender-idempotency-key"
               type="text"
               value={idempotencyKey}
               onChange={(e) => setIdempotencyKey(e.target.value)}
@@ -281,15 +298,34 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+            <label htmlFor="test-sender-payload" className="block text-xs font-medium text-[#e8eae4] mb-1">
               JSON Payload
             </label>
             <textarea
+              id="test-sender-payload"
               rows={11}
               value={payload}
-              onChange={(e) => setPayload(e.target.value)}
-              className="w-full px-2.5 py-2 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+              aria-invalid={Boolean(payloadError)}
+              aria-describedby={payloadError ? "test-sender-payload-error" : undefined}
+              onChange={(e) => {
+                setPayload(e.target.value);
+                if (payloadError) setPayloadError(null);
+              }}
+              className={`w-full px-2.5 py-2 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border focus:outline-none rounded-[3px] ${
+                payloadError
+                  ? "border-[#f87171] focus:border-[#f87171]"
+                  : "border-[#262b26] focus:border-[#b7e04a]"
+              }`}
             />
+            {payloadError && (
+              <p
+                id="test-sender-payload-error"
+                role="alert"
+                className="mt-1 text-xs text-[#f87171]"
+              >
+                {payloadError}
+              </p>
+            )}
           </div>
 
           <ProgressButton
@@ -301,6 +337,18 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
           >
             Send Test Webhook
           </ProgressButton>
+          {endpoints.length === 0 && (
+            <p className="text-[11px] text-[#9aa294]">
+              Create an endpoint first in{" "}
+              <Link
+                href="/endpoints"
+                className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
+              >
+                Endpoints
+              </Link>
+              .
+            </p>
+          )}
         </form>
 
         <section className="lg:col-span-6 space-y-4">
@@ -353,7 +401,9 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
 
                     {trackedEvent.deliveries.length === 0 ? (
                       <div className="p-3 text-xs text-[#9aa294] bg-[#151815] border border-[#262b26] rounded-[3px]">
-                        No deliveries queued for this event.
+                        {trackedEvent.status === "REJECTED"
+                          ? "No deliveries queued for this event. Signature verification failed, so the event was rejected."
+                          : "No deliveries queued for this event. No active destination filter rules matched this payload."}
                       </div>
                     ) : (
                       <div className="space-y-2.5">

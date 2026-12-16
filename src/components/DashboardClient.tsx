@@ -262,7 +262,7 @@ export function DashboardClient({
           <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
             Operations Console
           </h1>
-          <p className="text-xs text-[#9aa294]">
+          <p className="text-xs text-[#9aa294] max-w-[65ch]">
             Live metrics computed from stored webhook events and delivery attempts in SQLite.
           </p>
         </div>
@@ -276,7 +276,7 @@ export function DashboardClient({
           </button>
           <Link
             href="/test-sender"
-            className="px-3 py-1.5 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px]"
+            className="px-2.5 py-1.5 text-xs font-mono bg-[#111411] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px]"
           >
             Open Test Sender
           </Link>
@@ -384,7 +384,14 @@ export function DashboardClient({
 
           {events.length === 0 ? (
             <div className="p-6 text-xs text-[#9aa294]">
-              No events recorded yet. Use the Test Sender to send a sample webhook.
+              No events recorded yet. Use the{" "}
+              <Link
+                href="/test-sender"
+                className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
+              >
+                Test Sender
+              </Link>{" "}
+              to send a sample webhook.
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -456,10 +463,14 @@ export function DashboardClient({
             </div>
             <div className="p-4 space-y-3">
               <div>
-                <label className="block text-[11px] font-mono text-[#9aa294] mb-1">
+                <label
+                  htmlFor="quick-sender-endpoint"
+                  className="block text-[11px] font-mono text-[#9aa294] mb-1"
+                >
                   Target Endpoint
                 </label>
                 <select
+                  id="quick-sender-endpoint"
                   value={selectedEndpointId}
                   onChange={(e) => setSelectedEndpointId(e.target.value)}
                   className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px] font-mono"
@@ -472,10 +483,14 @@ export function DashboardClient({
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] font-mono text-[#9aa294] mb-1">
+                <label
+                  htmlFor="quick-sender-preset"
+                  className="block text-[11px] font-mono text-[#9aa294] mb-1"
+                >
                   Scenario Preset
                 </label>
                 <select
+                  id="quick-sender-preset"
                   value={presetId}
                   onChange={(e) => setPresetId(e.target.value)}
                   className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
@@ -497,6 +512,18 @@ export function DashboardClient({
               >
                 Send Test Webhook
               </ProgressButton>
+              {endpoints.length === 0 && (
+                <p className="text-[11px] text-[#9aa294]">
+                  Create an endpoint first in{" "}
+                  <Link
+                    href="/endpoints"
+                    className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
+                  >
+                    Endpoints
+                  </Link>
+                  .
+                </p>
+              )}
 
               {sendStatus && (
                 <div className="p-2.5 text-xs bg-[#151815] border border-[#262b26] rounded-[3px] space-y-1">
@@ -531,7 +558,16 @@ export function DashboardClient({
             </div>
             <div className="divide-y divide-[#1d211d]">
               {endpoints.length === 0 ? (
-                <div className="p-4 text-xs text-[#9aa294]">No endpoints created yet.</div>
+                <div className="p-4 text-xs text-[#9aa294]">
+                  No endpoints created yet.{" "}
+                  <Link
+                    href="/endpoints"
+                    className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
+                  >
+                    Create one
+                  </Link>{" "}
+                  to start receiving webhooks.
+                </div>
               ) : (
                 endpoints.map((ep) => (
                   <div key={ep.id} className="p-3.5 flex items-start justify-between gap-2 hover:bg-[#151815] transition-colors">

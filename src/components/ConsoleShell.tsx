@@ -70,9 +70,10 @@ export function ConsoleShell({
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={isActive ? "page" : undefined}
                     className={`h-full inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap ${
                       isActive
-                        ? "border-[#b7e04a] text-[#e8eae4]"
+                        ? "border-[#b7e04a] text-[#e8eae4] font-semibold"
                         : "border-transparent text-[#9aa294] hover:text-[#e8eae4]"
                     }`}
                   >
@@ -127,9 +128,10 @@ export function ConsoleShell({
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={`py-2 inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-normal border-b-2 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
-                    ? "border-[#b7e04a] text-[#e8eae4]"
+                    ? "border-[#b7e04a] text-[#e8eae4] font-semibold"
                     : "border-transparent text-[#9aa294] hover:text-[#e8eae4]"
                 }`}
               >

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { Logo } from "./Logo";
+import { PipelineExploded } from "./PipelineExploded";
 
 export function AuthPortal() {
   const router = useRouter();
@@ -76,13 +77,14 @@ export function AuthPortal() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-5 py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <main className="flex-1 max-w-5xl w-full mx-auto px-5 py-10 space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <section className="lg:col-span-7 space-y-5">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight text-[#e8eae4]">
               Receive webhooks once, verify them, and deliver with retries.
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-[#a7ada3]">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#a7ada3] max-w-[65ch]">
               FlowRelay sits between upstream tools and your internal endpoints. It verifies HMAC signatures, logs raw headers and payloads to SQLite, applies filter and field-mapping rules, and forwards deliveries with exponential backoff, idempotency keys, and SSRF checks.
             </p>
           </div>
@@ -106,7 +108,7 @@ export function AuthPortal() {
                 {busy ? "Opening..." : "One-Click Demo Login"}
               </button>
             </div>
-            <p className="text-xs text-[#9aa294] leading-relaxed">
+            <p className="text-xs text-[#9aa294] leading-relaxed max-w-[65ch]">
               Pre-seeded with fictional endpoints (<span className="font-mono text-[#e8eae4]">Order Desk</span> and <span className="font-mono text-[#e8eae4]">Yard Tracker</span>), local simulated receivers (including a flaky receiver that fails first and passes on retry, plus a dead-lettered delivery ready to replay), and a built-in test sender.
             </p>
             <div className="border-t border-[#1d211d] pt-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono text-[#9aa294]">
@@ -151,13 +153,14 @@ export function AuthPortal() {
           <div className="flex border-b border-[#262b26] mb-4">
             <button
               type="button"
+              aria-pressed={mode === "login"}
               onClick={() => {
                 setMode("login");
                 setError(null);
               }}
               className={`pb-2.5 pr-4 text-xs font-mono uppercase tracking-wider border-b-2 cursor-pointer ${
                 mode === "login"
-                  ? "border-[#b7e04a] text-[#e8eae4]"
+                  ? "border-[#b7e04a] text-[#e8eae4] font-semibold"
                   : "border-transparent text-[#7c8378] hover:text-[#e8eae4]"
               }`}
             >
@@ -165,13 +168,14 @@ export function AuthPortal() {
             </button>
             <button
               type="button"
+              aria-pressed={mode === "signup"}
               onClick={() => {
                 setMode("signup");
                 setError(null);
               }}
               className={`pb-2.5 px-4 text-xs font-mono uppercase tracking-wider border-b-2 cursor-pointer ${
                 mode === "signup"
-                  ? "border-[#b7e04a] text-[#e8eae4]"
+                  ? "border-[#b7e04a] text-[#e8eae4] font-semibold"
                   : "border-transparent text-[#7c8378] hover:text-[#e8eae4]"
               }`}
             >
@@ -189,10 +193,11 @@ export function AuthPortal() {
             {mode === "signup" && (
               <>
                 <div>
-                  <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+                  <label htmlFor="auth-name" className="block text-xs font-medium text-[#e8eae4] mb-1">
                     Your name
                   </label>
                   <input
+                    id="auth-name"
                     type="text"
                     required
                     value={name}
@@ -202,10 +207,11 @@ export function AuthPortal() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+                  <label htmlFor="auth-workspace" className="block text-xs font-medium text-[#e8eae4] mb-1">
                     Workspace name
                   </label>
                   <input
+                    id="auth-workspace"
                     type="text"
                     required
                     value={workspaceName}
@@ -218,10 +224,11 @@ export function AuthPortal() {
             )}
 
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="auth-email" className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Email address
               </label>
               <input
+                id="auth-email"
                 type="email"
                 required
                 value={email}
@@ -232,18 +239,25 @@ export function AuthPortal() {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="auth-password" className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Password
               </label>
               <input
+                id="auth-password"
                 type="password"
                 required
                 minLength={mode === "signup" ? 8 : 1}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
+                aria-describedby={mode === "signup" ? "auth-password-hint" : undefined}
                 className="w-full px-2.5 py-1.5 text-sm bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
               />
+              {mode === "signup" && (
+                <p id="auth-password-hint" className="mt-1 text-[11px] text-[#9aa294]">
+                  At least 8 characters.
+                </p>
+              )}
             </div>
 
             <button
@@ -259,6 +273,9 @@ export function AuthPortal() {
             </button>
           </form>
         </section>
+        </div>
+
+        <PipelineExploded />
       </main>
     </div>
   );

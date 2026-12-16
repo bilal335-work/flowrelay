@@ -57,7 +57,7 @@ export function EndpointsClient({
         <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
           Inbound Endpoints
         </h1>
-        <p className="text-xs text-[#9aa294]">
+        <p className="text-xs text-[#9aa294] max-w-[65ch]">
           Each endpoint exposes a unique ingest URL and signing secret, then routes verified events to configured destinations.
         </p>
       </div>
@@ -100,7 +100,7 @@ export function EndpointsClient({
                       POST /api/ingest/{ep.slug}
                     </div>
                     {ep.description && (
-                      <p className="text-xs text-[#9aa294]">{ep.description}</p>
+                      <p className="text-xs text-[#9aa294] max-w-[65ch]">{ep.description}</p>
                     )}
                     <div className="text-[11px] font-mono text-[#7c8378]">
                       {ep.destinations.length} destination(s) · {ep._count?.events ?? 0} event(s)
@@ -132,10 +132,11 @@ export function EndpointsClient({
 
           <form onSubmit={handleCreate} className="space-y-3">
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="endpoint-name" className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Endpoint name
               </label>
               <input
+                id="endpoint-name"
                 type="text"
                 required
                 value={name}
@@ -146,10 +147,11 @@ export function EndpointsClient({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="endpoint-slug" className="block text-xs font-medium text-[#e8eae4] mb-1">
                 URL slug (optional)
               </label>
               <input
+                id="endpoint-slug"
                 type="text"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
@@ -159,10 +161,11 @@ export function EndpointsClient({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="endpoint-description" className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Description (optional)
               </label>
               <textarea
+                id="endpoint-description"
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}

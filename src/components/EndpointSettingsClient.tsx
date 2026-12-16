@@ -16,6 +16,49 @@ import { HoldToConfirmButton } from "./controls/HoldToConfirmButton";
 import { Switch } from "./controls/Switch";
 import { StatusBadge } from "./StatusBadge";
 
+// Forgiving input: accept a bare host, the server SSRF guard still decides.
+function normalizeUrl(raw: string): string {
+  const trimmed = raw.trim().replace(/\s+/g, "");
+  if (!trimmed) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith("//")) return `https:${trimmed}`;
+  return `https://${trimmed}`;
+}
+
+// Forgiving input: JSON object, trailing commas ok, or Name: value lines.
+function parseHeadersInput(raw: string): Record<string, string> | null {
+  const text = raw.trim();
+  if (!text) return {};
+  if (text.startsWith("{")) {
+    for (const candidate of [text, text.replace(/,\s*([}\]])/g, "$1")]) {
+      try {
+        const parsed = JSON.parse(candidate) as unknown;
+        if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+          return null;
+        }
+        return Object.fromEntries(
+          Object.entries(parsed as Record<string, unknown>).map(([k, v]) => [
+            k.trim(),
+            String(v),
+          ])
+        );
+      } catch {
+        // Try the next candidate.
+      }
+    }
+    return null;
+  }
+  const headers: Record<string, string> = {};
+  for (const line of text.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const splitAt = trimmed.indexOf(":");
+    if (splitAt <= 0) return null;
+    headers[trimmed.slice(0, splitAt).trim()] = trimmed.slice(splitAt + 1).trim();
+  }
+  return headers;
+}
+
 export function EndpointSettingsClient({
   initialEndpoint,
 }: {
@@ -44,6 +87,7 @@ export function EndpointSettingsClient({
   const [destMapMode, setDestMapMode] = useState<"MERGE" | "MAPPED_ONLY">("MERGE");
   const [filterRules, setFilterRules] = useState<FilterRule[]>([]);
   const [fieldMappings, setFieldMappings] = useState<FieldMapping[]>([]);
+  const [headersError, setHeadersError] = useState<string | null>(null);
   const [addingDest, setAddingDest] = useState(false);
 
   async function copyValue(label: string, value: string) {
@@ -114,19 +158,18 @@ export function EndpointSettingsClient({
   async function handleAddDestination(e: FormEvent) {
     e.preventDefault();
     setNotice(null);
+    setHeadersError(null);
 
-    let parsedHeaders: Record<string, string> = {};
-    try {
-      const raw = JSON.parse(destHeadersJson || "{}");
-      if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
-        setNotice({ type: "err", text: "Custom headers must be a JSON object." });
-        return;
-      }
-      parsedHeaders = raw as Record<string, string>;
-    } catch {
-      setNotice({ type: "err", text: "Custom headers JSON is not valid JSON." });
+    const parsedHeaders = parseHeadersInput(destHeadersJson);
+    if (parsedHeaders === null) {
+      setHeadersError(
+        'Headers can be a JSON object like {"X-Team": "ops"}, or one "Name: value" per line. Fix the format and try again.'
+      );
       return;
     }
+
+    const normalizedUrl = normalizeUrl(destUrl);
+    setDestUrl(normalizedUrl);
 
     setAddingDest(true);
     try {
@@ -135,7 +178,7 @@ export function EndpointSettingsClient({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name: destName,
-          url: destUrl,
+          url: normalizedUrl,
           customHeaders: parsedHeaders,
           filterRules: filterRules.filter((r) => r.field.trim().length > 0),
           fieldMappings: fieldMappings.filter(
@@ -219,7 +262,7 @@ export function EndpointSettingsClient({
         <div className="flex items-center gap-2">
           <Link
             href="/test-sender"
-            className="px-3 py-1.5 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px]"
+            className="px-2.5 py-1.5 text-xs font-mono bg-[#111411] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px]"
           >
             Test This Endpoint
           </Link>
@@ -290,13 +333,13 @@ export function EndpointSettingsClient({
               </div>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9aa294]">
                 <span className="font-mono break-all">Header: X-FlowRelay-Signature: t=...,v1=...</span>
-                <button
-                  type="button"
-                  onClick={handleRotateSecret}
-                  className="text-[#f87171] hover:underline cursor-pointer shrink-0"
-                >
-                  Rotate secret
-                </button>
+                <HoldToConfirmButton
+                  label="Rotate secret"
+                  armedLabel="Press again to rotate"
+                  onConfirm={handleRotateSecret}
+                  ariaLabel="Rotate signing secret"
+                  className="px-1.5 py-0.5 text-[11px] text-[#f87171] hover:underline rounded-[3px] cursor-pointer shrink-0"
+                />
               </div>
             </div>
           </div>
@@ -310,10 +353,11 @@ export function EndpointSettingsClient({
             </h2>
 
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="endpoint-settings-name" className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Name
               </label>
               <input
+                id="endpoint-settings-name"
                 type="text"
                 required
                 value={name}
@@ -323,10 +367,11 @@ export function EndpointSettingsClient({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="endpoint-settings-description" className="block text-xs font-medium text-[#e8eae4] mb-1">
                 Description
               </label>
               <textarea
+                id="endpoint-settings-description"
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
@@ -493,10 +538,11 @@ export function EndpointSettingsClient({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-name" className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Destination name
                 </label>
                 <input
+                  id="dest-name"
                   type="text"
                   required
                   value={destName}
@@ -506,26 +552,35 @@ export function EndpointSettingsClient({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-url" className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Target URL
                 </label>
                 <input
-                  type="url"
+                  id="dest-url"
+                  type="text"
+                  inputMode="url"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
                   required
                   value={destUrl}
                   onChange={(e) => setDestUrl(e.target.value)}
-                  placeholder="https://hooks.partner.example/inbound"
+                  placeholder="hooks.partner.example/inbound"
                   className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                 />
+                <p className="mt-1 text-[11px] text-[#7c8378]">
+                  https:// is added if you leave it off.
+                </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-max-attempts" className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Max attempts
                 </label>
                 <input
+                  id="dest-max-attempts"
                   type="number"
                   min={1}
                   max={8}
@@ -535,10 +590,11 @@ export function EndpointSettingsClient({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-timeout-ms" className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Timeout (ms)
                 </label>
                 <input
+                  id="dest-timeout-ms"
                   type="number"
                   min={500}
                   max={15000}
@@ -549,10 +605,11 @@ export function EndpointSettingsClient({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-map-mode" className="block text-xs font-medium text-[#e8eae4] mb-1">
                   Field map mode
                 </label>
                 <select
+                  id="dest-map-mode"
                   value={destMapMode}
                   onChange={(e) =>
                     setDestMapMode(
@@ -568,15 +625,38 @@ export function EndpointSettingsClient({
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#e8eae4] mb-1">
-                Custom outbound headers (JSON)
+              <label htmlFor="dest-headers-json" className="block text-xs font-medium text-[#e8eae4] mb-1">
+                Custom outbound headers
               </label>
               <textarea
+                id="dest-headers-json"
                 rows={3}
                 value={destHeadersJson}
-                onChange={(e) => setDestHeadersJson(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                aria-invalid={Boolean(headersError)}
+                aria-describedby={headersError ? "dest-headers-error" : undefined}
+                onChange={(e) => {
+                  setDestHeadersJson(e.target.value);
+                  if (headersError) setHeadersError(null);
+                }}
+                className={`w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border focus:outline-none rounded-[3px] ${
+                  headersError
+                    ? "border-[#f87171] focus:border-[#f87171]"
+                    : "border-[#262b26] focus:border-[#b7e04a]"
+                }`}
               />
+              {headersError ? (
+                <p
+                  id="dest-headers-error"
+                  role="alert"
+                  className="mt-1 text-xs text-[#f87171]"
+                >
+                  {headersError}
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-[#7c8378]">
+                  JSON object, or one Name: value per line.
+                </p>
+              )}
             </div>
 
             <div className="space-y-2 border-t border-[#1d211d] pt-3">
@@ -602,6 +682,7 @@ export function EndpointSettingsClient({
                   <input
                     type="text"
                     placeholder="event"
+                    aria-label={`Filter rule ${idx + 1} field`}
                     value={rule.field}
                     onChange={(e) =>
                       setFilterRules((prev) =>
@@ -611,6 +692,7 @@ export function EndpointSettingsClient({
                     className="col-span-4 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
                   />
                   <select
+                    aria-label={`Filter rule ${idx + 1} operator`}
                     value={rule.operator}
                     onChange={(e) =>
                       setFilterRules((prev) =>
@@ -630,7 +712,10 @@ export function EndpointSettingsClient({
                   </select>
                   <input
                     type="text"
-                    placeholder="order.placed"
+                    placeholder={
+                      rule.operator === "exists" ? "not needed for exists" : "order.placed"
+                    }
+                    aria-label={`Filter rule ${idx + 1} value`}
                     value={rule.value ?? ""}
                     disabled={rule.operator === "exists"}
                     onChange={(e) =>
@@ -642,6 +727,7 @@ export function EndpointSettingsClient({
                   />
                   <button
                     type="button"
+                    aria-label={`Remove filter rule ${idx + 1}`}
                     onClick={() =>
                       setFilterRules((prev) => prev.filter((_, i) => i !== idx))
                     }
@@ -676,6 +762,7 @@ export function EndpointSettingsClient({
                   <input
                     type="text"
                     placeholder="order.id"
+                    aria-label={`Field mapping ${idx + 1} source path`}
                     value={mapping.sourcePath}
                     onChange={(e) =>
                       setFieldMappings((prev) =>
@@ -692,6 +779,7 @@ export function EndpointSettingsClient({
                   <input
                     type="text"
                     placeholder="reference_id"
+                    aria-label={`Field mapping ${idx + 1} target key`}
                     value={mapping.targetKey}
                     onChange={(e) =>
                       setFieldMappings((prev) =>
@@ -704,6 +792,7 @@ export function EndpointSettingsClient({
                   />
                   <button
                     type="button"
+                    aria-label={`Remove field mapping ${idx + 1}`}
                     onClick={() =>
                       setFieldMappings((prev) => prev.filter((_, i) => i !== idx))
                     }

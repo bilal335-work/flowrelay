@@ -44,6 +44,15 @@ pre,
   font-variant-numeric: tabular-nums;
 }
 
+/* Press feedback so buttons never feel dead. Transform only, no layout shift. */
+button {
+  transition: transform 150ms ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
 @keyframes fr-shimmer {
   0% {
     background-position: 100% 0;
@@ -114,6 +123,14 @@ pre,
 }
 
 @media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: none;
+  }
+
   .fr-skeleton {
     animation: none;
     background-image: none;
