@@ -60,7 +60,7 @@ export function Switch({
 
   return (
     <div
-      className={`inline-flex items-center gap-2 ${
+      className={`inline-flex items-center gap-2.5 ${
         disabled ? "opacity-50 cursor-not-allowed" : ""
       } ${className}`}
     >
@@ -72,19 +72,21 @@ export function Switch({
         aria-label={ariaLabel}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full border p-[2px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7e04a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0c0a] ${
+        className={`relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full border p-[2px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${
           disabled ? "cursor-not-allowed" : "cursor-pointer"
         } ${
           checked
-            ? "bg-[#b7e04a]/20 border-[#b7e04a]/60"
-            : "bg-[#151815] border-[#3a403a]"
+            ? "bg-[var(--accent-tint)] border-[var(--accent-border)]"
+            : "bg-[var(--bg-inset)] border-[var(--border-strong)]"
         }`}
       >
         <span
           ref={knobRef}
           aria-hidden="true"
           className={`block h-3 w-3 rounded-full transition-colors duration-200 ${
-            checked ? "bg-[#b7e04a] translate-x-[14px]" : "bg-[#7c8378] translate-x-0"
+            checked
+              ? "bg-[var(--accent)] translate-x-[14px]"
+              : "bg-[var(--text-muted)] translate-x-0"
           }`}
         />
       </button>

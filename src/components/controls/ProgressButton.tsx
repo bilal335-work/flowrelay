@@ -29,7 +29,7 @@ export function ProgressButton({
       disabled={isDisabled}
       aria-busy={busy}
       onClick={onClick}
-      className={`relative overflow-hidden inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7e04a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0a0c0a] ${
+      className={`relative overflow-hidden inline-flex items-center justify-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${
         busy
           ? "fr-progress-busy cursor-progress"
           : isDisabled

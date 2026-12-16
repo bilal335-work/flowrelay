@@ -244,15 +244,15 @@ export function EndpointSettingsClient({
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[#9aa294]">
-            <Link href="/endpoints" className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline">
+          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+            <Link href="/endpoints" className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline">
               Endpoints
             </Link>
             <span>/</span>
             <span className="font-mono">{endpoint.slug}</span>
           </div>
           <div className="mt-1 flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
+            <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
               {endpoint.name} Settings
             </h1>
             <StatusBadge status={endpoint.active ? "ACTIVE" : "PAUSED"} />
@@ -262,7 +262,7 @@ export function EndpointSettingsClient({
         <div className="flex items-center gap-2">
           <Link
             href="/test-sender"
-            className="px-2.5 py-1.5 text-xs font-mono bg-[#111411] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px]"
+            className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)]"
           >
             Test This Endpoint
           </Link>
@@ -271,10 +271,10 @@ export function EndpointSettingsClient({
 
       {notice && (
         <div
-          className={`px-3.5 py-2.5 text-xs border rounded-[4px] ${
+          className={`px-3.5 py-2.5 text-xs border rounded-[var(--radius-panel)] ${
             notice.type === "ok"
-              ? "bg-[#10241a] text-[#4ade80] border-[#1f4d2e]"
-              : "bg-[#2b1414] text-[#f87171] border-[#5c2424]"
+              ? "bg-[var(--status-delivered-bg)] text-[var(--status-delivered)] border-[var(--status-delivered-border)]"
+              : "bg-[var(--status-failed-bg)] text-[var(--status-failed)] border-[var(--status-failed-border)]"
           }`}
         >
           {notice.text}
@@ -283,17 +283,17 @@ export function EndpointSettingsClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <section className="lg:col-span-5 space-y-4">
-          <div className="bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3">
-            <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-3">
+            <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
               Ingest URL &amp; Signing Secret
             </h2>
 
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378] mb-1">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1">
                 INBOUND POST PATH
               </div>
               <div className="flex items-center gap-2">
-                <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] rounded-[3px] truncate">
+                <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] truncate">
                   /api/ingest/{endpoint.slug}
                 </code>
                 <button
@@ -301,7 +301,7 @@ export function EndpointSettingsClient({
                   onClick={() =>
                     void copyValue("url", `/api/ingest/${endpoint.slug}`)
                   }
-                  className="px-2.5 py-1.5 text-xs font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer shrink-0"
+                  className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer shrink-0"
                 >
                   {copiedText === "url" ? "Copied" : "Copy"}
                 </button>
@@ -309,36 +309,36 @@ export function EndpointSettingsClient({
             </div>
 
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378] mb-1">
+              <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1">
                 HMAC-SHA256 SIGNING SECRET
               </div>
               <div className="flex items-center gap-2">
-                <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] rounded-[3px] truncate">
+                <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] truncate">
                   {revealSecret ? endpoint.signingSecret : maskedSecret}
                 </code>
                 <button
                   type="button"
                   onClick={() => setRevealSecret((v) => !v)}
-                  className="px-2.5 py-1.5 text-xs font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer shrink-0"
+                  className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer shrink-0"
                 >
                   {revealSecret ? "Hide" : "Reveal"}
                 </button>
                 <button
                   type="button"
                   onClick={() => void copyValue("secret", endpoint.signingSecret)}
-                  className="px-2.5 py-1.5 text-xs font-mono bg-[#151815] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer shrink-0"
+                  className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer shrink-0"
                 >
                   {copiedText === "secret" ? "Copied" : "Copy"}
                 </button>
               </div>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#9aa294]">
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
                 <span className="font-mono break-all">Header: X-FlowRelay-Signature: t=...,v1=...</span>
                 <HoldToConfirmButton
                   label="Rotate secret"
                   armedLabel="Press again to rotate"
                   onConfirm={handleRotateSecret}
                   ariaLabel="Rotate signing secret"
-                  className="px-1.5 py-0.5 text-[11px] text-[#f87171] hover:underline rounded-[3px] cursor-pointer shrink-0"
+                  className="px-1.5 py-0.5 text-[11px] text-[var(--status-failed)] hover:underline rounded-[var(--radius-control)] cursor-pointer shrink-0"
                 />
               </div>
             </div>
@@ -346,14 +346,14 @@ export function EndpointSettingsClient({
 
           <form
             onSubmit={handleSaveEndpoint}
-            className="bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3"
+            className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-3"
           >
-            <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
+            <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
               Endpoint Behavior
             </h2>
 
             <div>
-              <label htmlFor="endpoint-settings-name" className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="endpoint-settings-name" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Name
               </label>
               <input
@@ -362,12 +362,12 @@ export function EndpointSettingsClient({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
               />
             </div>
 
             <div>
-              <label htmlFor="endpoint-settings-description" className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="endpoint-settings-description" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Description
               </label>
               <textarea
@@ -375,7 +375,7 @@ export function EndpointSettingsClient({
                 rows={2}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
               />
             </div>
 
@@ -384,7 +384,7 @@ export function EndpointSettingsClient({
               onChange={setActive}
               className="w-full"
               label={
-                <span className="text-xs text-[#e8eae4]">
+                <span className="text-xs text-[var(--text-primary)]">
                   Endpoint active (accepts inbound webhooks)
                 </span>
               }
@@ -395,24 +395,24 @@ export function EndpointSettingsClient({
               onChange={setRequireSignature}
               className="w-full"
               label={
-                <span className="text-xs text-[#e8eae4]">
+                <span className="text-xs text-[var(--text-primary)]">
                   Require valid HMAC signature (reject unsigned with 401)
                 </span>
               }
             />
 
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[#1d211d]">
+            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)]">
               <HoldToConfirmButton
                 label="Delete Endpoint"
                 armedLabel="Press again to delete"
                 onConfirm={handleDeleteEndpoint}
                 ariaLabel={`Delete endpoint ${endpoint.name}`}
-                className="px-3 py-1.5 text-xs font-mono text-[#f87171] hover:bg-[#2b1414] border border-[#5c2424] rounded-[3px] cursor-pointer"
+                className="px-3 py-1.5 text-xs font-mono text-[var(--status-failed)] hover:bg-[var(--status-failed-bg)] border border-[var(--status-failed-border)] rounded-[var(--radius-control)] cursor-pointer"
               />
               <button
                 type="submit"
                 disabled={savingEndpoint}
-                className="px-3.5 py-1.5 text-xs font-medium bg-[#e8eae4] hover:bg-[#d5d8d0] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] text-[var(--text-on-accent)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
               >
                 {savingEndpoint ? "Saving..." : "Save Settings"}
               </button>
@@ -421,19 +421,19 @@ export function EndpointSettingsClient({
         </section>
 
         <section className="lg:col-span-7 space-y-4">
-          <div className="bg-[#111411] border border-[#262b26] rounded-[4px] overflow-hidden">
-            <div className="px-4 py-2.5 bg-[#151815] border-b border-[#262b26] flex items-center justify-between">
-              <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
+            <div className="px-4 py-2.5 bg-[var(--bg-raised)] border-b border-[var(--border-hairline)] flex items-center justify-between">
+              <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
                 Destinations &amp; Routing Rules ({endpoint.destinations.length})
               </h2>
             </div>
 
             {endpoint.destinations.length === 0 ? (
-              <div className="p-4 text-xs text-[#9aa294]">
+              <div className="p-4 text-xs text-[var(--text-secondary)]">
                 No destinations configured yet. Add one below to forward incoming events.
               </div>
             ) : (
-              <div className="divide-y divide-[#262b26]">
+              <div className="divide-y divide-[var(--border-hairline)]">
                 {endpoint.destinations.map((dest) => {
                   const headers = parseCustomHeaders(dest.customHeadersJson);
                   const rules = parseFilterRules(dest.filterRulesJson);
@@ -443,18 +443,23 @@ export function EndpointSettingsClient({
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-semibold text-[#e8eae4]">
+                            <span className="text-xs font-semibold text-[var(--text-primary)]">
                               {dest.name}
                             </span>
                             <StatusBadge status={dest.active ? "ACTIVE" : "PAUSED"} />
                             {dest.isSimulated && (
-                              <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#2a2110] text-[#fbbf24] border border-[#57451a] rounded-[2px]">
+                              <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)]">
                                 LOCAL SIM
                               </span>
                             )}
                           </div>
-                          <div className="mt-1 text-[11px] font-mono text-[#a7ada3] break-all">
-                            POST {dest.url}
+                          <div className="mt-1.5 flex items-center gap-2 text-[11px] font-mono text-[var(--text-secondary)]">
+                            <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
+                              <span className="w-6 h-px bg-[var(--border-strong)]" />
+                              <span className="w-1.5 h-1.5 rounded-full border border-[var(--text-muted)]" />
+                            </span>
+                            <span className="break-all">POST {dest.url}</span>
                           </div>
                         </div>
 
@@ -464,7 +469,7 @@ export function EndpointSettingsClient({
                             onChange={() => void handleToggleDestination(dest)}
                             ariaLabel={`${dest.name} active`}
                             label={
-                              <span className="text-[11px] font-mono text-[#a7ada3]">
+                              <span className="text-[11px] font-mono text-[var(--text-secondary)]">
                                 {dest.active ? "Active" : "Paused"}
                               </span>
                             }
@@ -474,21 +479,21 @@ export function EndpointSettingsClient({
                             armedLabel="Confirm remove"
                             onConfirm={() => void handleDeleteDestination(dest.id)}
                             ariaLabel={`Remove destination ${dest.name}`}
-                            className="px-2.5 py-1 text-[11px] font-mono text-[#f87171] border border-[#5c2424] hover:bg-[#2b1414] rounded-[3px] cursor-pointer"
+                            className="px-2.5 py-1 text-[11px] font-mono text-[var(--status-failed)] border border-[var(--status-failed-border)] hover:bg-[var(--status-failed-bg)] rounded-[var(--radius-control)] cursor-pointer"
                           />
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-[11px] font-mono bg-[#151815] border border-[#1d211d] p-2.5 rounded-[3px]">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] font-mono bg-[var(--bg-inset)] border-y border-[var(--border-hairline)] px-3 py-2.5 -mx-1">
                         <div>
-                          <div className="text-[10px] uppercase tracking-wider text-[#7c8378]">RETRY &amp; TIMEOUT</div>
-                          <div className="text-[#e8eae4] mt-0.5">
+                          <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">RETRY &amp; TIMEOUT</div>
+                          <div className="text-[var(--text-primary)] mt-0.5">
                             max {dest.maxAttempts} attempts · {dest.timeoutMs}ms
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] uppercase tracking-wider text-[#7c8378]">FILTER RULES</div>
-                          <div className="text-[#e8eae4] mt-0.5 break-words">
+                          <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">FILTER RULES</div>
+                          <div className="text-[var(--text-primary)] mt-0.5 break-words">
                             {rules.length === 0
                               ? "Forward all events"
                               : rules
@@ -497,8 +502,8 @@ export function EndpointSettingsClient({
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] uppercase tracking-wider text-[#7c8378]">FIELD MAPPING ({dest.mapMode})</div>
-                          <div className="text-[#e8eae4] mt-0.5 break-words">
+                          <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">FIELD MAPPING ({dest.mapMode})</div>
+                          <div className="text-[var(--text-primary)] mt-0.5 break-words">
                             {mappings.length === 0
                               ? "Pass-through payload"
                               : mappings
@@ -509,7 +514,7 @@ export function EndpointSettingsClient({
                       </div>
 
                       {Object.keys(headers).length > 0 && (
-                        <div className="text-[11px] font-mono text-[#9aa294] break-all">
+                        <div className="text-[11px] font-mono text-[var(--text-secondary)] break-all">
                           Added headers:{" "}
                           {Object.entries(headers)
                             .map(([k, v]) => `${k}: ${v}`)
@@ -525,20 +530,20 @@ export function EndpointSettingsClient({
 
           <form
             onSubmit={handleAddDestination}
-            className="bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3.5"
+            className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-3.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
+              <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
                 Add Destination
               </h2>
-              <span className="text-[11px] font-mono text-[#7c8378]">
+              <span className="text-[11px] font-mono text-[var(--text-muted)]">
                 SSRF guard validates URL &amp; DNS before saving
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="dest-name" className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-name" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Destination name
                 </label>
                 <input
@@ -548,11 +553,11 @@ export function EndpointSettingsClient({
                   value={destName}
                   onChange={(e) => setDestName(e.target.value)}
                   placeholder="Warehouse Sync"
-                  className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                 />
               </div>
               <div>
-                <label htmlFor="dest-url" className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-url" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Target URL
                 </label>
                 <input
@@ -566,9 +571,9 @@ export function EndpointSettingsClient({
                   value={destUrl}
                   onChange={(e) => setDestUrl(e.target.value)}
                   placeholder="hooks.partner.example/inbound"
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                 />
-                <p className="mt-1 text-[11px] text-[#7c8378]">
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
                   https:// is added if you leave it off.
                 </p>
               </div>
@@ -576,7 +581,7 @@ export function EndpointSettingsClient({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label htmlFor="dest-max-attempts" className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-max-attempts" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Max attempts
                 </label>
                 <input
@@ -586,11 +591,11 @@ export function EndpointSettingsClient({
                   max={8}
                   value={destMaxAttempts}
                   onChange={(e) => setDestMaxAttempts(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                 />
               </div>
               <div>
-                <label htmlFor="dest-timeout-ms" className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-timeout-ms" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Timeout (ms)
                 </label>
                 <input
@@ -601,11 +606,11 @@ export function EndpointSettingsClient({
                   step={500}
                   value={destTimeoutMs}
                   onChange={(e) => setDestTimeoutMs(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                 />
               </div>
               <div>
-                <label htmlFor="dest-map-mode" className="block text-xs font-medium text-[#e8eae4] mb-1">
+                <label htmlFor="dest-map-mode" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                   Field map mode
                 </label>
                 <select
@@ -616,7 +621,7 @@ export function EndpointSettingsClient({
                       e.target.value === "MAPPED_ONLY" ? "MAPPED_ONLY" : "MERGE"
                     )
                   }
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                 >
                   <option value="MERGE">MERGE (original + mapped)</option>
                   <option value="MAPPED_ONLY">MAPPED_ONLY (mapped keys only)</option>
@@ -625,7 +630,7 @@ export function EndpointSettingsClient({
             </div>
 
             <div>
-              <label htmlFor="dest-headers-json" className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="dest-headers-json" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Custom outbound headers
               </label>
               <textarea
@@ -638,30 +643,30 @@ export function EndpointSettingsClient({
                   setDestHeadersJson(e.target.value);
                   if (headersError) setHeadersError(null);
                 }}
-                className={`w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border focus:outline-none rounded-[3px] ${
+                className={`w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border rounded-[var(--radius-control)] ${
                   headersError
-                    ? "border-[#f87171] focus:border-[#f87171]"
-                    : "border-[#262b26] focus:border-[#b7e04a]"
+                    ? "border-[var(--status-failed)] "
+                    : "border-[var(--border-hairline)]"
                 }`}
               />
               {headersError ? (
                 <p
                   id="dest-headers-error"
                   role="alert"
-                  className="mt-1 text-xs text-[#f87171]"
+                  className="mt-1 text-xs text-[var(--status-failed)]"
                 >
                   {headersError}
                 </p>
               ) : (
-                <p className="mt-1 text-[11px] text-[#7c8378]">
+                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
                   JSON object, or one Name: value per line.
                 </p>
               )}
             </div>
 
-            <div className="space-y-2 border-t border-[#1d211d] pt-3">
+            <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[#e8eae4]">
+                <span className="text-xs font-medium text-[var(--text-primary)]">
                   Filter Rules (optional, all rules must match)
                 </span>
                 <button
@@ -672,7 +677,7 @@ export function EndpointSettingsClient({
                       { field: "", operator: "equals", value: "" },
                     ])
                   }
-                  className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline cursor-pointer shrink-0"
+                  className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline cursor-pointer shrink-0"
                 >
                   + Add filter rule
                 </button>
@@ -689,7 +694,7 @@ export function EndpointSettingsClient({
                         prev.map((r, i) => (i === idx ? { ...r, field: e.target.value } : r))
                       )
                     }
-                    className="col-span-4 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                    className="col-span-4 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                   />
                   <select
                     aria-label={`Filter rule ${idx + 1} operator`}
@@ -703,7 +708,7 @@ export function EndpointSettingsClient({
                         )
                       )
                     }
-                    className="col-span-3 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                    className="col-span-3 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                   >
                     <option value="equals">equals</option>
                     <option value="not_equals">not_equals</option>
@@ -723,7 +728,7 @@ export function EndpointSettingsClient({
                         prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
                       )
                     }
-                    className="col-span-4 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px] disabled:bg-[#151815] disabled:text-[#7c8378]"
+                    className="col-span-4 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] disabled:bg-[var(--bg-raised)] disabled:text-[var(--text-muted)]"
                   />
                   <button
                     type="button"
@@ -731,7 +736,7 @@ export function EndpointSettingsClient({
                     onClick={() =>
                       setFilterRules((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="col-span-1 text-xs font-mono text-[#f87171] cursor-pointer"
+                    className="col-span-1 text-xs font-mono text-[var(--status-failed)] cursor-pointer"
                   >
                     x
                   </button>
@@ -739,9 +744,9 @@ export function EndpointSettingsClient({
               ))}
             </div>
 
-            <div className="space-y-2 border-t border-[#1d211d] pt-3">
+            <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[#e8eae4]">
+                <span className="text-xs font-medium text-[var(--text-primary)]">
                   Field Mappings (optional JSON path -&gt; target key)
                 </span>
                 <button
@@ -752,7 +757,7 @@ export function EndpointSettingsClient({
                       { sourcePath: "", targetKey: "" },
                     ])
                   }
-                  className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline cursor-pointer shrink-0"
+                  className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline cursor-pointer shrink-0"
                 >
                   + Add field mapping
                 </button>
@@ -771,9 +776,9 @@ export function EndpointSettingsClient({
                         )
                       )
                     }
-                    className="col-span-5 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                    className="col-span-5 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                   />
-                  <span className="col-span-1 text-center text-xs font-mono text-[#7c8378]">
+                  <span className="col-span-1 text-center text-xs font-mono text-[var(--text-muted)]">
                     -&gt;
                   </span>
                   <input
@@ -788,7 +793,7 @@ export function EndpointSettingsClient({
                         )
                       )
                     }
-                    className="col-span-5 min-w-0 px-2 py-1 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                    className="col-span-5 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                   />
                   <button
                     type="button"
@@ -796,7 +801,7 @@ export function EndpointSettingsClient({
                     onClick={() =>
                       setFieldMappings((prev) => prev.filter((_, i) => i !== idx))
                     }
-                    className="col-span-1 text-xs font-mono text-[#f87171] cursor-pointer"
+                    className="col-span-1 text-xs font-mono text-[var(--status-failed)] cursor-pointer"
                   >
                     x
                   </button>
@@ -807,7 +812,7 @@ export function EndpointSettingsClient({
             <button
               type="submit"
               disabled={addingDest}
-              className="px-4 py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px] cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg-canvas)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
             >
               {addingDest ? "Validating & Adding..." : "Add Destination"}
             </button>

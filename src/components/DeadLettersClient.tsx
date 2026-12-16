@@ -80,17 +80,17 @@ export function DeadLettersClient({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
+          <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
             Dead Letter Queue
           </h1>
-          <p className="text-xs text-[#9aa294] max-w-[65ch]">
+          <p className="text-xs text-[var(--text-secondary)] max-w-[65ch]">
             Deliveries that exhausted every automatic exponential-backoff retry. Replay any item once the downstream receiver recovers.
           </p>
         </div>
         <button
           type="button"
           onClick={() => void reload()}
-          className="px-2.5 py-1.5 text-xs font-mono bg-[#111411] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px] cursor-pointer"
+          className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer"
         >
           Refresh
         </button>
@@ -98,10 +98,10 @@ export function DeadLettersClient({
 
       {banner && (
         <div
-          className={`px-3.5 py-2.5 text-xs border rounded-[4px] ${
+          className={`px-3.5 py-2.5 text-xs border rounded-[var(--radius-panel)] ${
             banner.type === "ok"
-              ? "bg-[#10241a] text-[#4ade80] border-[#1f4d2e]"
-              : "bg-[#2b1414] text-[#f87171] border-[#5c2424]"
+              ? "bg-[var(--status-delivered-bg)] text-[var(--status-delivered)] border-[var(--status-delivered-border)]"
+              : "bg-[var(--status-failed-bg)] text-[var(--status-failed)] border-[var(--status-failed-border)]"
           }`}
         >
           {banner.text}
@@ -109,11 +109,11 @@ export function DeadLettersClient({
       )}
 
       {items.length === 0 ? (
-        <div className="bg-[#111411] border border-[#262b26] rounded-[4px] p-6 text-xs text-[#9aa294] space-y-2">
-          <div className="font-medium text-[#e8eae4]">No dead-letter deliveries in this workspace.</div>
+        <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-6 text-xs text-[var(--text-secondary)] space-y-2">
+          <div className="font-medium text-[var(--text-primary)]">No dead-letter deliveries in this workspace.</div>
           <div>
             Deliveries appear here only after exhausting all retry attempts. You can trigger a simulated dead-letter flow from{" "}
-            <Link href="/test-sender" className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline">
+            <Link href="/test-sender" className="text-[var(--accent)] hover:text-[var(--accent-hover)] hover:underline">
               Test Sender
             </Link>{" "}
             using the Rush Order preset.
@@ -126,22 +126,22 @@ export function DeadLettersClient({
             return (
               <div
                 key={item.id}
-                className="bg-[#111411] border border-[#262b26] rounded-[4px] overflow-hidden"
+                className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden"
               >
-                <div className="px-4 py-3 bg-[#151815] border-b border-[#262b26] flex flex-wrap items-center justify-between gap-3">
+                <div className="px-4 py-3 bg-[var(--bg-raised)] border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-xs font-semibold text-[#e8eae4]">
+                      <span className="text-xs font-semibold text-[var(--text-primary)]">
                         {item.destination.name}
                       </span>
                       <StatusBadge status={item.status} />
                       {item.destination.isSimulated && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#2a2110] text-[#fbbf24] border border-[#57451a] rounded-[2px]">
+                        <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)]">
                           LOCAL SIM
                         </span>
                       )}
                     </div>
-                    <div className="mt-1 text-[11px] font-mono text-[#9aa294] break-all">
+                    <div className="mt-1 text-[11px] font-mono text-[var(--text-secondary)] break-all">
                       Endpoint: {item.event.endpoint.name} (/{item.event.endpoint.slug}) -&gt; {item.destination.url}
                     </div>
                   </div>
@@ -149,7 +149,7 @@ export function DeadLettersClient({
                   <div className="flex items-center gap-2 shrink-0">
                     <Link
                       href={`/events?selected=${item.eventId}`}
-                      className="px-2.5 py-1.5 text-xs font-mono bg-[#111411] text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] rounded-[3px]"
+                      className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)]"
                     >
                       Inspect Event
                     </Link>
@@ -158,7 +158,7 @@ export function DeadLettersClient({
                       busy={replayingId === item.id}
                       busyLabel="Replaying..."
                       onClick={() => void handleReplay(item.id)}
-                      className="px-3 py-1.5 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px]"
+                      className="px-3 py-1.5 text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg-canvas)] rounded-[var(--radius-control)]"
                     >
                       Replay Delivery
                     </ProgressButton>
@@ -168,39 +168,39 @@ export function DeadLettersClient({
                 <div className="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
                   <div className="lg:col-span-5 space-y-1.5 font-mono text-[11px] break-all">
                     <div>
-                      <span className="text-[#7c8378]">DELIVERY ID: </span>
-                      <span className="text-[#e8eae4]">{item.id}</span>
+                      <span className="text-[var(--text-muted)]">DELIVERY ID: </span>
+                      <span className="text-[var(--text-primary)]">{item.id}</span>
                     </div>
                     <div>
-                      <span className="text-[#7c8378]">EVENT ID: </span>
-                      <span className="text-[#e8eae4]">{item.eventId}</span>
+                      <span className="text-[var(--text-muted)]">EVENT ID: </span>
+                      <span className="text-[var(--text-primary)]">{item.eventId}</span>
                     </div>
                     <div>
-                      <span className="text-[#7c8378]">ATTEMPTS: </span>
-                      <span className="text-[#f87171] font-semibold">
+                      <span className="text-[var(--text-muted)]">ATTEMPTS: </span>
+                      <span className="text-[var(--status-failed)] font-semibold">
                         {item.attemptCount}/{item.maxAttempts} exhausted
                       </span>
                     </div>
                     <div>
-                      <span className="text-[#7c8378]">LAST HTTP: </span>
-                      <span className="text-[#f87171] font-semibold">
+                      <span className="text-[var(--text-muted)]">LAST HTTP: </span>
+                      <span className="text-[var(--status-failed)] font-semibold">
                         {item.lastStatusCode ?? "ERR"}
                       </span>
                     </div>
-                    <div className="text-[#f87171]">
+                    <div className="text-[var(--status-failed)]">
                       {item.lastError || "Exhausted max attempts."}
                     </div>
                   </div>
 
                   <div className="lg:col-span-7 space-y-2">
-                    <div className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378]">
+                    <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
                       PAYLOAD &amp; LAST ATTEMPT RESPONSE
                     </div>
-                    <pre className="p-2.5 text-[11px] font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] rounded-[3px] overflow-x-auto max-h-32">
+                    <pre className="p-2.5 text-[11px] font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] whitespace-pre-wrap break-all max-h-32">
                       {item.event.rawBody}
                     </pre>
                     {latestAttempt?.responseBodySnippet && (
-                      <pre className="p-2.5 text-[11px] font-mono bg-[#2b1414] text-[#f87171] border border-[#5c2424] rounded-[3px] overflow-x-auto max-h-24">
+                      <pre className="p-2.5 text-[11px] font-mono bg-[var(--status-failed-bg)] text-[var(--status-failed)] border border-[var(--status-failed-border)] rounded-[var(--radius-control)] whitespace-pre-wrap break-all max-h-24">
                         {latestAttempt.responseBodySnippet}
                       </pre>
                     )}

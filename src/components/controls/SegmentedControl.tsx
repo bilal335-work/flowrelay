@@ -100,12 +100,12 @@ export function SegmentedControl<T extends string = string>({
     <div
       role="tablist"
       aria-label={ariaLabel}
-      className={`relative inline-flex items-center p-0.5 bg-[#0d0f0d] border border-[#262b26] rounded-[3px] ${className}`}
+      className={`relative inline-flex items-center p-0.5 bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] ${className}`}
     >
       <span
         ref={pillRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-0.5 bottom-0.5 rounded-[2px] bg-[#b7e04a]/18 border border-[#b7e04a]/45 opacity-0"
+        className="pointer-events-none absolute top-0.5 bottom-0.5 rounded-[var(--radius-chip)] bg-[var(--accent-tint)] border border-[var(--accent-border)] opacity-0"
       />
       {options.map((opt, idx) => {
         const isSelected = idx === activeIndex;
@@ -121,10 +121,10 @@ export function SegmentedControl<T extends string = string>({
             tabIndex={isSelected ? 0 : -1}
             onClick={() => onChange(opt.value)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative z-10 px-2 py-0.5 text-[11px] font-mono rounded-[2px] cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b7e04a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0d0f0d] ${
+            className={`relative z-10 px-2.5 py-1 text-[12px] font-medium rounded-[var(--radius-chip)] cursor-pointer transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-inset)] ${
               isSelected
-                ? "text-[#e8eae4]"
-                : "text-[#7c8378] hover:text-[#a7ada3]"
+                ? "text-[var(--text-primary)] font-semibold"
+                : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]"
             }`}
           >
             {opt.label}

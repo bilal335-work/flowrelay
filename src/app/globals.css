@@ -2,16 +2,55 @@
 
 :root {
   color-scheme: dark;
-  --bg-canvas: #0a0c0a;
-  --bg-surface: #111411;
-  --bg-subtle: #151815;
-  --border-hairline: #262b26;
-  --border-strong: #3a403a;
-  --text-primary: #e8eae4;
-  --text-secondary: #a7ada3;
-  --text-muted: #7c8378;
-  --accent: #b7e04a;
-  --accent-hover: #c9ec6d;
+
+  /* Neutrals biased cool blue-black */
+  --bg-canvas: #0b0e13;
+  --bg-rail: #0e1219;
+  --bg-surface: #121722;
+  --bg-raised: #171e2b;
+  --bg-inset: #0d1118;
+
+  /* Hairlines */
+  --border-hairline: #232b3a;
+  --border-strong: #33405a;
+
+  /* Text */
+  --text-primary: #e9ecf2;
+  --text-secondary: #a8b0c0;
+  --text-muted: #768195;
+
+  /* Signal accent (vermilion) */
+  --accent: #ff5a36;
+  --accent-hover: #ff7350;
+  --accent-pressed: #e84a2b;
+  --accent-tint: rgba(255, 90, 54, 0.14);
+  --accent-border: rgba(255, 90, 54, 0.42);
+  --text-on-accent: #160b07;
+
+  /* Status colors (status only) */
+  --status-delivered: #3fb96b;
+  --status-delivered-bg: rgba(63, 185, 107, 0.1);
+  --status-delivered-border: rgba(63, 185, 107, 0.34);
+
+  --status-retrying: #e0a63c;
+  --status-retrying-bg: rgba(224, 166, 60, 0.1);
+  --status-retrying-border: rgba(224, 166, 60, 0.34);
+
+  --status-failed: #e5484d;
+  --status-failed-bg: rgba(229, 72, 77, 0.12);
+  --status-failed-border: rgba(229, 72, 77, 0.38);
+
+  --status-queued: #7e8ca3;
+  --status-queued-bg: rgba(126, 140, 163, 0.12);
+  --status-queued-border: rgba(126, 140, 163, 0.34);
+
+  /* Radius system */
+  --radius-chip: 4px;
+  --radius-control: 6px;
+  --radius-panel: 8px;
+
+  /* Single-direction tight shadow for overlays and landing artefact */
+  --shadow-artefact: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 * {
@@ -24,19 +63,21 @@ body {
   padding: 0;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-archivo), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13.5px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background-color: var(--accent);
-  color: #0a0c0a;
+  background-color: rgba(255, 90, 54, 0.28);
+  color: var(--text-primary);
 }
 
 code,
 pre,
 .font-mono {
-  font-family: "JetBrains Mono", "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  font-family: var(--font-plex-mono), "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 
@@ -44,9 +85,19 @@ pre,
   font-variant-numeric: tabular-nums;
 }
 
+/* Global accessible focus ring */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* Press feedback so buttons never feel dead. Transform only, no layout shift. */
 button {
-  transition: transform 150ms ease;
+  transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 button:active:not(:disabled) {
@@ -83,14 +134,14 @@ button:active:not(:disabled) {
 }
 
 .fr-skeleton {
-  background-color: #151815;
+  background-color: var(--bg-inset);
   background-image: linear-gradient(
     90deg,
-    #151815 0%,
-    #1d221d 42%,
-    #252b25 50%,
-    #1d221d 58%,
-    #151815 100%
+    var(--bg-inset) 0%,
+    var(--bg-surface) 42%,
+    var(--bg-raised) 50%,
+    var(--bg-surface) 58%,
+    var(--bg-inset) 100%
   );
   background-size: 200% 100%;
   animation: fr-shimmer 1.25s ease-in-out infinite;
@@ -98,23 +149,23 @@ button:active:not(:disabled) {
 
 .fr-progress-busy {
   opacity: 1 !important;
-  background-color: #151815 !important;
-  color: #e8eae4 !important;
-  box-shadow: inset 0 0 0 1px #3a403a;
+  background-color: var(--bg-raised) !important;
+  color: var(--text-primary) !important;
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
 .fr-progress-track {
-  background-color: #151815;
+  background-color: var(--bg-inset);
 }
 
 .fr-progress-sweep {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(183, 224, 74, 0.24) 60%,
-    rgba(183, 224, 74, 0.45) 100%
+    rgba(255, 90, 54, 0.22) 60%,
+    rgba(255, 90, 54, 0.45) 100%
   );
-  border-right: 2px solid #b7e04a;
+  border-right: 2px solid var(--accent);
   animation: fr-progress-sweep 1.05s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
@@ -134,17 +185,58 @@ button:active:not(:disabled) {
   .fr-skeleton {
     animation: none;
     background-image: none;
-    background-color: #181c18;
+    background-color: var(--bg-surface);
   }
 
   .fr-progress-sweep {
     animation: none;
     width: 100%;
     border-right: none;
-    background: rgba(183, 224, 74, 0.16);
+    background: rgba(255, 90, 54, 0.16);
   }
 
   .fr-handoff-in {
     animation: none;
+  }
+}
+
+/* Browser surfaces themed from the palette */
+input,
+textarea,
+select {
+  caret-color: var(--accent);
+}
+
+select {
+  color-scheme: dark;
+}
+
+* {
+  scrollbar-color: var(--border-strong) var(--bg-inset);
+  scrollbar-width: thin;
+}
+
+.fr-skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  z-index: 50;
+  padding: 8px 12px;
+  background: var(--bg-raised);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 600;
+  transition: top 150ms ease-out;
+}
+
+.fr-skip-link:focus-visible {
+  top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-skip-link {
+    transition: none;
   }
 }

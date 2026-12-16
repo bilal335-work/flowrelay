@@ -187,14 +187,14 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-lg font-semibold tracking-tight text-[#e8eae4]">
+            <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
               Built-in Test Sender
             </h1>
-            <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[#2a2110] text-[#fbbf24] border border-[#57451a] rounded-[2px]">
+            <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)]">
               LOCAL SIMULATION
             </span>
           </div>
-          <p className="text-xs text-[#9aa294] max-w-[65ch]">
+          <p className="text-xs text-[var(--text-secondary)] max-w-[65ch]">
             Send a real HTTP POST to an inbound endpoint and watch signature verification, retries, and simulated receivers run locally.
           </p>
         </div>
@@ -203,17 +203,17 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-6 bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-3.5"
+          className="lg:col-span-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-3.5"
         >
           <div>
-            <label htmlFor="test-sender-preset" className="block text-xs font-medium text-[#e8eae4] mb-1">
+            <label htmlFor="test-sender-preset" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               Scenario Preset
             </label>
             <select
               id="test-sender-preset"
               onChange={(e) => applyPreset(e.target.value)}
               defaultValue="standard-retry"
-              className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+              className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
             >
               {PRESETS.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -225,14 +225,14 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="test-sender-endpoint" className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="test-sender-endpoint" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 Endpoint
               </label>
               <select
                 id="test-sender-endpoint"
                 value={endpointId}
                 onChange={(e) => setEndpointId(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
               >
                 {endpoints.map((ep) => (
                   <option key={ep.id} value={ep.id}>
@@ -243,7 +243,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
             </div>
 
             <div>
-              <label htmlFor="test-sender-signature-mode" className="block text-xs font-medium text-[#e8eae4] mb-1">
+              <label htmlFor="test-sender-signature-mode" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
                 HMAC Signature Mode
               </label>
               <select
@@ -252,7 +252,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                 onChange={(e) =>
                   setSignatureMode(e.target.value as "valid" | "invalid" | "unsigned")
                 }
-                className="w-full px-2.5 py-1.5 text-xs bg-[#0d0f0d] text-[#e8eae4] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+                className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
               >
                 <option value="valid">Valid HMAC signature</option>
                 <option value="invalid">Invalid signature (test 401)</option>
@@ -263,7 +263,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
 
           <div>
             <div className="flex items-center justify-between mb-1 gap-2">
-              <label htmlFor="test-sender-idempotency-key" className="text-xs font-medium text-[#e8eae4]">
+              <label htmlFor="test-sender-idempotency-key" className="text-xs font-medium text-[var(--text-primary)]">
                 Idempotency-Key header (optional)
               </label>
               <div className="flex items-center gap-2 shrink-0">
@@ -272,7 +272,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                   onClick={() =>
                     setIdempotencyKey(`sim-${Date.now().toString(36)}`)
                   }
-                  className="text-[11px] font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline cursor-pointer"
+                  className="text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline cursor-pointer"
                 >
                   Generate key
                 </button>
@@ -280,7 +280,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                   <button
                     type="button"
                     onClick={() => setIdempotencyKey(lastIdempotencyKey)}
-                    className="text-[11px] font-mono text-[#9aa294] hover:text-[#e8eae4] hover:underline cursor-pointer"
+                    className="text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer"
                   >
                     Reuse last
                   </button>
@@ -293,12 +293,12 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
               value={idempotencyKey}
               onChange={(e) => setIdempotencyKey(e.target.value)}
               placeholder="e.g. order-nf-4102-v1"
-              className="w-full px-2.5 py-1.5 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] placeholder:text-[#7c8378] border border-[#262b26] focus:border-[#b7e04a] focus:outline-none rounded-[3px]"
+              className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
             />
           </div>
 
           <div>
-            <label htmlFor="test-sender-payload" className="block text-xs font-medium text-[#e8eae4] mb-1">
+            <label htmlFor="test-sender-payload" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
               JSON Payload
             </label>
             <textarea
@@ -311,17 +311,17 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                 setPayload(e.target.value);
                 if (payloadError) setPayloadError(null);
               }}
-              className={`w-full px-2.5 py-2 text-xs font-mono bg-[#0d0f0d] text-[#e8eae4] border focus:outline-none rounded-[3px] ${
+              className={`w-full px-2.5 py-2 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border rounded-[var(--radius-control)] ${
                 payloadError
-                  ? "border-[#f87171] focus:border-[#f87171]"
-                  : "border-[#262b26] focus:border-[#b7e04a]"
+                  ? "border-[var(--status-failed)] "
+                  : "border-[var(--border-hairline)]"
               }`}
             />
             {payloadError && (
               <p
                 id="test-sender-payload-error"
                 role="alert"
-                className="mt-1 text-xs text-[#f87171]"
+                className="mt-1 text-xs text-[var(--status-failed)]"
               >
                 {payloadError}
               </p>
@@ -333,16 +333,16 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
             busy={sending}
             busyLabel="Dispatching..."
             disabled={endpoints.length === 0}
-            className="w-full py-2 text-xs font-medium bg-[#b7e04a] hover:bg-[#c9ec6d] text-[#0a0c0a] rounded-[3px]"
+            className="w-full py-2 text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg-canvas)] rounded-[var(--radius-control)]"
           >
             Send Test Webhook
           </ProgressButton>
           {endpoints.length === 0 && (
-            <p className="text-[11px] text-[#9aa294]">
+            <p className="text-[11px] text-[var(--text-secondary)]">
               Create an endpoint first in{" "}
               <Link
                 href="/endpoints"
-                className="text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
+                className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
               >
                 Endpoints
               </Link>
@@ -352,34 +352,34 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
         </form>
 
         <section className="lg:col-span-6 space-y-4">
-          <div className="bg-[#111411] border border-[#262b26] rounded-[4px] p-4 space-y-2.5">
-            <h2 className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#e8eae4]">
+          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-2.5">
+            <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
               Ingest Response &amp; Live Delivery Trace
             </h2>
 
             {!responseInfo ? (
-              <p className="text-xs text-[#9aa294]">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Fire a test webhook on the left to watch it move through ingest, signature verification, destination filtering, and exponential-backoff retries.
               </p>
             ) : (
               <div className="space-y-3">
-                <div className="p-3 bg-[#151815] border border-[#262b26] rounded-[3px] text-xs space-y-1">
+                <div className="p-3 bg-[var(--bg-raised)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] text-xs space-y-1">
                   <div className="flex items-center justify-between font-mono">
-                    <span className="font-semibold text-[#e8eae4]">
+                    <span className="font-semibold text-[var(--text-primary)]">
                       HTTP {responseInfo.httpStatus}
                     </span>
                     {responseInfo.deduplicated && <StatusBadge status="DEDUPLICATED" />}
                     {responseInfo.rejected && <StatusBadge status="REJECTED" />}
                   </div>
-                  <div className="font-mono text-[11px] text-[#9aa294] break-all">
+                  <div className="font-mono text-[11px] text-[var(--text-secondary)] break-all">
                     POST {responseInfo.ingestUrl}
                   </div>
-                  <div className="text-[#e8eae4]">{responseInfo.message}</div>
+                  <div className="text-[var(--text-primary)]">{responseInfo.message}</div>
                   {responseInfo.eventId && (
                     <div className="pt-1">
                       <Link
                         href={`/events?selected=${responseInfo.eventId}`}
-                        className="text-xs font-mono text-[#b7e04a] hover:text-[#c9ec6d] hover:underline"
+                        className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
                       >
                         Open full event in Inspector -&gt;
                       </Link>
@@ -390,7 +390,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                 {trackedEvent && (
                   <div className="space-y-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono text-[#7c8378] break-all">
+                      <span className="text-[11px] font-mono text-[var(--text-muted)] break-all">
                         EVENT {trackedEvent.id}
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -400,7 +400,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                     </div>
 
                     {trackedEvent.deliveries.length === 0 ? (
-                      <div className="p-3 text-xs text-[#9aa294] bg-[#151815] border border-[#262b26] rounded-[3px]">
+                      <div className="p-3 text-xs text-[var(--text-secondary)] bg-[var(--bg-raised)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]">
                         {trackedEvent.status === "REJECTED"
                           ? "No deliveries queued for this event. Signature verification failed, so the event was rejected."
                           : "No deliveries queued for this event. No active destination filter rules matched this payload."}
@@ -410,15 +410,15 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                         {trackedEvent.deliveries.map((del) => (
                           <div
                             key={del.id}
-                            className="border border-[#262b26] bg-[#131613] rounded-[3px] p-3 space-y-2"
+                            className="border border-[var(--border-hairline)] bg-[var(--bg-rail)] rounded-[var(--radius-control)] p-3 space-y-2"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-[#e8eae4]">
+                              <span className="text-xs font-semibold text-[var(--text-primary)]">
                                 {del.destination.name}
                               </span>
                               <StatusBadge status={del.status} />
                             </div>
-                            <div className="text-[11px] font-mono text-[#9aa294] break-words">
+                            <div className="text-[11px] font-mono text-[var(--text-secondary)] break-words">
                               Attempts: {del.attemptCount}/{del.maxAttempts}
                               {del.lastError ? ` · ${del.lastError}` : ""}
                             </div>
@@ -428,21 +428,21 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                                 {del.attempts.map((att) => (
                                   <div
                                     key={att.id}
-                                    className="px-2.5 py-1.5 text-[11px] font-mono bg-[#151815] border border-[#1d211d] rounded-[2px] flex items-center justify-between gap-2"
+                                    className="px-2.5 py-1.5 text-[11px] font-mono bg-[var(--bg-raised)] border border-[var(--border-hairline)] rounded-[var(--radius-chip)] flex items-center justify-between gap-2"
                                   >
                                     <span>
                                       Attempt #{att.attemptNumber}: HTTP{" "}
                                       <strong
                                         className={
                                           att.success
-                                            ? "text-[#4ade80]"
-                                            : "text-[#f87171]"
+                                            ? "text-[var(--status-delivered)]"
+                                            : "text-[var(--status-failed)]"
                                         }
                                       >
                                         {att.responseStatus ?? "ERR"}
                                       </strong>
                                     </span>
-                                    <span className="tabular-nums text-[#7c8378]">
+                                    <span className="tabular-nums text-[var(--text-muted)]">
                                       {att.durationMs}ms
                                     </span>
                                   </div>

@@ -23,6 +23,16 @@ const NAV_ITEMS = [
   { href: "/test-sender", label: "Test Sender" },
 ];
 
+function getPageContext(pathname: string): string {
+  if (pathname === "/") return "Dashboard";
+  if (pathname.startsWith("/events")) return "Event Inspector";
+  if (pathname.startsWith("/dead-letters")) return "Dead Letters";
+  if (pathname === "/endpoints") return "Endpoints";
+  if (pathname.startsWith("/endpoints/")) return "Endpoint Settings";
+  if (pathname.startsWith("/test-sender")) return "Test Sender";
+  return "Console";
+}
+
 export function ConsoleShell({
   workspaceName,
   isDemo,
@@ -47,78 +57,142 @@ export function ConsoleShell({
     }
   }
 
+  const pageContext = getPageContext(pathname);
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#0a0c0a] text-[#e8eae4]">
-      <header className="bg-[#111411] border-b border-[#262b26]">
-        <div className="max-w-[1380px] mx-auto px-4 h-11 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6 min-w-0">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <a href="#main" className="fr-skip-link">Skip to content</a>
+      {/* Desktop 216px left rail */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-[216px] lg:shrink-0 bg-[var(--bg-rail)] border-r border-[var(--border-hairline)] lg:sticky lg:top-0 lg:h-screen justify-between">
+        <div className="flex flex-col min-h-0">
+          <div className="h-12 px-4 flex items-center border-b border-[var(--border-hairline)]">
             <Link
               href="/"
-              className="flex items-center gap-2 font-semibold text-sm tracking-tight text-[#e8eae4] shrink-0"
+              className="flex items-center gap-2.5 font-semibold text-[15px] tracking-tight text-[var(--text-primary)]"
             >
               <Logo size={18} />
               <span>FlowRelay</span>
             </Link>
+          </div>
 
-            <nav className="hidden md:flex items-center gap-4 h-11">
+          <nav aria-label="Primary console navigation" className="relative py-3 px-2">
+            {/* Vertical signal trace rail behind tick markers */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[18px] top-5 bottom-5 w-px bg-[var(--border-hairline)]"
+            />
+            <ul className="space-y-1">
               {NAV_ITEMS.map((item) => {
                 const isActive =
                   item.href === "/"
                     ? pathname === "/"
                     : pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={isActive ? "page" : undefined}
-                    className={`h-full inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap ${
-                      isActive
-                        ? "border-[#b7e04a] text-[#e8eae4] font-semibold"
-                        : "border-transparent text-[#9aa294] hover:text-[#e8eae4]"
-                    }`}
-                  >
-                    <span>{item.label}</span>
-                    {item.href === "/dead-letters" && deadLetterCount > 0 && (
-                      <span className="px-1 py-0 text-[10px] font-mono bg-[#2b1414] text-[#f87171] border border-[#5c2424] rounded-[2px]">
-                        {deadLetterCount}
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`relative flex items-center justify-between gap-2 pl-3 pr-2.5 py-2 text-[13px] rounded-[var(--radius-control)] transition-colors ${
+                        isActive
+                          ? "bg-[var(--bg-raised)] text-[var(--text-primary)] font-semibold"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface)] font-normal"
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          aria-hidden="true"
+                          className={`relative z-10 w-1.5 h-1.5 rounded-[1px] shrink-0 ${
+                            isActive
+                              ? "bg-[var(--accent)]"
+                              : "bg-[var(--border-strong)]"
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
                       </span>
-                    )}
-                  </Link>
+                      {item.href === "/dead-letters" && deadLetterCount > 0 && (
+                        <span
+                          aria-label={`${deadLetterCount} dead letters`}
+                          className="font-mono text-[11px] font-semibold tabular-nums text-[var(--status-failed)] shrink-0"
+                        >
+                          {deadLetterCount}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
                 );
               })}
-            </nav>
+            </ul>
+          </nav>
+        </div>
+
+        {/* Rail foot: workspace, demo/role, email, sign out */}
+        <div className="border-t border-[var(--border-hairline)] p-4 space-y-3">
+          <div className="space-y-1.5 min-w-0">
+            <div
+              className="text-[12px] font-semibold leading-snug text-[var(--text-primary)]"
+              title={workspaceName}
+            >
+              {workspaceName}
+            </div>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {isDemo ? (
+                <span className="px-1.5 py-0.5 text-[11px] font-medium bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)]">
+                  Fictional demo
+                </span>
+              ) : null}
+              <span className="px-1.5 py-0.5 text-[11px] font-mono bg-[var(--bg-inset)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[var(--radius-chip)]">
+                {role}
+              </span>
+            </div>
+            <div
+              className="text-[11px] font-mono text-[var(--text-muted)] truncate"
+              title={userEmail}
+            >
+              {userEmail}
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0 min-w-0">
-            <div className="hidden lg:flex items-center gap-2 text-[11px] font-mono text-[#7c8378] border-r border-[#262b26] pr-3 min-w-0">
-              <span className="truncate max-w-[190px] text-[#9aa294]">
-                {workspaceName}
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={signingOut}
+            className="w-full px-3 py-1.5 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface)] hover:bg-[var(--bg-raised)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50 text-left"
+          >
+            {signingOut ? "Signing out..." : "Sign out"}
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile top bar + horizontally scrollable nav */}
+      <header className="lg:hidden bg-[var(--bg-rail)] border-b border-[var(--border-hairline)] sticky top-0 z-20">
+        <div className="px-4 h-12 flex items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="flex items-center gap-2 font-semibold text-[15px] tracking-tight text-[var(--text-primary)] shrink-0"
+          >
+            <Logo size={18} />
+            <span>FlowRelay</span>
+          </Link>
+          <div className="flex items-center gap-2 min-w-0">
+            {isDemo && (
+              <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[11px] font-medium bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)] shrink-0">
+                Fictional demo
               </span>
-              {isDemo ? (
-                <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase bg-[#2a2110] text-[#fbbf24] border border-[#57451a] rounded-[2px] shrink-0">
-                  Fictional Demo
-                </span>
-              ) : (
-                <span className="px-1.5 py-0.5 text-[10px] font-mono uppercase bg-[#151815] text-[#9aa294] border border-[#262b26] rounded-[2px] shrink-0">
-                  {role}
-                </span>
-              )}
-            </div>
-            <span className="hidden sm:inline text-[11px] font-mono text-[#7c8378] truncate max-w-[200px]">
-              {userEmail}
-            </span>
+            )}
             <button
               type="button"
               onClick={handleLogout}
               disabled={signingOut}
-              className="px-2.5 py-1 text-[11px] font-mono text-[#a7ada3] hover:text-[#e8eae4] border border-[#262b26] hover:border-[#3a403a] bg-[#151815] rounded-[3px] cursor-pointer disabled:opacity-50"
+              className="px-2.5 py-1 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50 shrink-0"
             >
               {signingOut ? "Signing out..." : "Sign out"}
             </button>
           </div>
         </div>
-
-        <nav className="md:hidden border-t border-[#262b26] px-2 flex items-center gap-2.5 overflow-x-auto">
+        <nav
+          aria-label="Mobile console navigation"
+          className="border-t border-[var(--border-hairline)] px-3 flex items-center gap-3 overflow-x-auto"
+        >
           {NAV_ITEMS.map((item) => {
             const isActive =
               item.href === "/"
@@ -129,15 +203,15 @@ export function ConsoleShell({
                 key={item.href}
                 href={item.href}
                 aria-current={isActive ? "page" : undefined}
-                className={`py-2 inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-normal border-b-2 transition-colors whitespace-nowrap shrink-0 ${
+                className={`py-2.5 inline-flex items-center gap-1.5 text-[12px] border-b-2 whitespace-nowrap shrink-0 transition-colors ${
                   isActive
-                    ? "border-[#b7e04a] text-[#e8eae4] font-semibold"
-                    : "border-transparent text-[#9aa294] hover:text-[#e8eae4]"
+                    ? "border-[var(--accent)] text-[var(--text-primary)] font-semibold"
+                    : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <span>{item.label}</span>
                 {item.href === "/dead-letters" && deadLetterCount > 0 && (
-                  <span className="px-1 py-0 text-[10px] font-mono bg-[#2b1414] text-[#f87171] border border-[#5c2424] rounded-[2px]">
+                  <span className="font-mono text-[11px] font-semibold tabular-nums text-[var(--status-failed)]">
                     {deadLetterCount}
                   </span>
                 )}
@@ -145,24 +219,39 @@ export function ConsoleShell({
             );
           })}
         </nav>
-
-        {allowLocalDestinations && (
-          <div className="bg-[#131613] border-t border-[#1d211d] px-4 py-1 text-[11px] font-mono text-[#7c8378]">
-            <div className="max-w-[1380px] mx-auto flex flex-wrap items-center justify-between gap-2">
-              <span>
-                Local dev mode: loopback destinations are allowed for built-in simulated receivers. Private LAN and cloud metadata IPs stay blocked.
-              </span>
-              {isDemo && (
-                <span className="text-[10px] text-[#7c8378]">
-                  WORKSPACE: NORTHFIELD MILLWORK (FICTIONAL DATA)
-                </span>
-              )}
-            </div>
-          </div>
-        )}
       </header>
 
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 py-5">{children}</main>
+      {/* Main content column: left-aligned max 1240px */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
+          <div className="max-w-[1240px] w-full px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-[12px]">
+              <span className="text-[var(--text-muted)]">Console</span>
+              <span className="text-[var(--border-strong)]">/</span>
+              <span className="font-semibold text-[var(--text-primary)]">
+                {pageContext}
+              </span>
+            </div>
+
+            {allowLocalDestinations && (
+              <div className="bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] flex flex-wrap items-center gap-2">
+                <span>
+                  Local dev mode: loopback receivers allowed; private LAN and metadata IPs stay blocked.
+                </span>
+                {isDemo && (
+                  <span className="font-mono text-[var(--text-secondary)]">
+                    Northfield Millwork (fictional)
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <main id="main" className="flex-1 max-w-[1240px] w-full px-4 sm:px-6 lg:px-8 py-6">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

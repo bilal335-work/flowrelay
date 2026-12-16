@@ -137,13 +137,13 @@ export function HoldToConfirmButton({
         cancelHold();
         disarm();
       }}
-      className={`relative overflow-hidden select-none touch-none inline-flex items-center justify-center whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f87171] focus-visible:ring-offset-1 focus-visible:ring-offset-[#0a0c0a] ${
-        armed ? "bg-[#2b1414] border-[#f87171]" : ""
+      className={`relative overflow-hidden select-none touch-none inline-flex items-center justify-center whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--status-failed)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${
+        armed ? "bg-[var(--status-failed-bg)] border-[var(--status-failed)]" : ""
       } ${className}`}
     >
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[#ef4444]/35 origin-left"
+        className="pointer-events-none absolute inset-0 bg-[var(--status-failed)]/30 origin-left"
         style={{
           transform: holding ? "scaleX(1)" : "scaleX(0)",
           transition: holding

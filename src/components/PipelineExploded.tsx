@@ -15,45 +15,45 @@ interface PipelineLayer {
 const LAYERS: PipelineLayer[] = [
   {
     step: "01",
-    label: "RECEIVE",
-    summary: "POST /api/ingest/:slug, raw body and headers stored",
-    detail: "SQLITE LOG",
+    label: "Receive",
+    summary: "Raw body and headers persisted on ingest",
+    detail: "POST /api/ingest/:slug",
     offsetY: -40,
     offsetX: -10,
     rotateX: 1.5,
   },
   {
     step: "02",
-    label: "VERIFY",
-    summary: "HMAC signature checked, unsigned rejected with 401",
-    detail: "X-FLOWRELAY-SIGNATURE",
+    label: "Verify",
+    summary: "HMAC-SHA256 checked, invalid rejected with 401",
+    detail: "X-FlowRelay-Signature",
     offsetY: -20,
     offsetX: 10,
     rotateX: 0.75,
   },
   {
     step: "03",
-    label: "ROUTE",
-    summary: "Filter rules and field mapping per destination",
-    detail: "RULE ENGINE",
+    label: "Route",
+    summary: "Filter rules and field mapping evaluated per destination",
+    detail: "Filter + Map",
     offsetY: 0,
     offsetX: -6,
     rotateX: 0,
   },
   {
     step: "04",
-    label: "RETRY",
-    summary: "Exponential backoff with idempotency keys, SSRF guard on every attempt",
-    detail: "WORKER QUEUE",
+    label: "Retry",
+    summary: "Exponential backoff with idempotency keys and SSRF checks",
+    detail: "2s / 4s / 8s",
     offsetY: 20,
     offsetX: 10,
     rotateX: -0.75,
   },
   {
     step: "05",
-    label: "DEAD LETTER",
-    summary: "Parked after max attempts, replay when the receiver recovers",
-    detail: "MANUAL REPLAY",
+    label: "Dead letter",
+    summary: "Exhausted deliveries parked for manual replay after recovery",
+    detail: "POST /replay",
     offsetY: 40,
     offsetX: -10,
     rotateX: -1.5,
@@ -142,70 +142,69 @@ export function PipelineExploded() {
     <section
       ref={sectionRef}
       aria-labelledby="pipeline-exploded-heading"
-      className="border-t border-[#262b26] pt-8 pb-4"
+      className="border-t border-[var(--border-hairline)] pt-8 pb-4"
     >
-      <div>
-        <div className="space-y-1.5">
-          <h2
-            id="pipeline-exploded-heading"
-            className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[#b7e04a]"
-          >
-            HOW A DELIVERY MOVES
-          </h2>
-          <p className="text-sm text-[#a7ada3] leading-relaxed max-w-[65ch]">
-            Every inbound request passes through five discrete stages in SQLite before and during outbound dispatch.
-          </p>
-        </div>
-
-        <div
-          ref={stackRef}
-          style={animated ? ({ perspective: "900px" } as CSSProperties) : undefined}
-          className="relative mt-2 py-10 mx-2.5"
+      <div className="space-y-2">
+        <h2
+          id="pipeline-exploded-heading"
+          className="text-[12px] font-semibold text-[var(--text-primary)] flex items-center gap-2"
         >
-          {/* Vertical connector rail and tick marks behind the stacked layers */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute left-5 top-2 bottom-2 w-px bg-[#262b26]"
-          />
+          <span aria-hidden="true" className="w-2 h-0.5 bg-[var(--accent)] inline-block" />
+          <span>How a delivery moves</span>
+        </h2>
+        <p className="text-[14px] text-[var(--text-secondary)] leading-relaxed max-w-[62ch]">
+          Every inbound request passes through five discrete stages in SQLite before and during outbound dispatch.
+        </p>
+      </div>
 
-          <ol className="relative space-y-2">
-            {LAYERS.map((layer) => {
-              const layerStyle: CSSProperties | undefined = animated
-                ? {
-                    transform: `translate3d(calc(var(--explode-spread, 0) * ${layer.offsetX}px), calc(var(--explode-spread, 0) * ${layer.offsetY}px), 0) rotateX(calc(var(--explode-spread, 0) * ${layer.rotateX}deg))`,
-                    willChange: "transform",
-                  }
-                : undefined;
+      <div
+        ref={stackRef}
+        style={animated ? ({ perspective: "900px" } as CSSProperties) : undefined}
+        className="relative mt-4 py-8 mx-2"
+      >
+        {/* Vertical connector rail behind the stacked layers */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-5 top-2 bottom-2 w-px bg-[var(--border-hairline)]"
+        />
 
-              return (
-                <li
-                  key={layer.step}
-                  style={layerStyle}
-                  className="relative bg-[#111411] border border-[#262b26] rounded-[4px] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span
-                      aria-hidden="true"
-                      className="w-2 h-px bg-[#b7e04a] shrink-0"
-                    />
-                    <span className="text-xs font-mono font-semibold text-[#b7e04a] tabular-nums shrink-0">
-                      {layer.step}
-                    </span>
-                    <span className="text-xs font-mono font-semibold uppercase tracking-wider text-[#e8eae4] shrink-0 w-28">
-                      {layer.label}
-                    </span>
-                    <span className="text-xs text-[#a7ada3]">
-                      {layer.summary}
-                    </span>
-                  </div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-[#7c8378] border border-[#262b26] bg-[#151815] px-2 py-0.5 rounded-[3px] shrink-0">
-                    {layer.detail}
+        <ol className="relative space-y-2">
+          {LAYERS.map((layer) => {
+            const layerStyle: CSSProperties | undefined = animated
+              ? {
+                  transform: `translate3d(calc(var(--explode-spread, 0) * ${layer.offsetX}px), calc(var(--explode-spread, 0) * ${layer.offsetY}px), 0) rotateX(calc(var(--explode-spread, 0) * ${layer.rotateX}deg))`,
+                  willChange: "transform",
+                }
+              : undefined;
+
+            return (
+              <li
+                key={layer.step}
+                style={layerStyle}
+                className="relative bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <span
+                    aria-hidden="true"
+                    className="w-2 h-px bg-[var(--accent)] shrink-0"
+                  />
+                  <span className="text-[12px] font-mono font-semibold text-[var(--accent)] tabular-nums shrink-0">
+                    {layer.step}
                   </span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+                  <span className="text-[13px] font-semibold text-[var(--text-primary)] shrink-0 w-24">
+                    {layer.label}
+                  </span>
+                  <span className="text-[13px] text-[var(--text-secondary)]">
+                    {layer.summary}
+                  </span>
+                </div>
+                <span className="text-[11px] font-mono text-[var(--text-muted)] border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-2 py-0.5 rounded-[var(--radius-chip)] shrink-0">
+                  {layer.detail}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );
