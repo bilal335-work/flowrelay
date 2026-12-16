@@ -2,21 +2,21 @@
 
 # FlowRelay
 
-FlowRelay is a self-hosted webhook and API automation console for small teams. Upstream tools send webhooks to FlowRelay, which verifies HMAC-SHA256 signatures, stores raw requests in SQLite, evaluates destination filtering and field-mapping rules, and delivers payloads with exponential backoff, idempotency keys, dead-letter handling, and SSRF protection.
+FlowRelay is a self-hosted webhook relay for small teams. Upstream tools send webhooks to FlowRelay, which verifies HMAC-SHA256 signatures, stores raw requests in SQLite, evaluates destination filtering and field-mapping rules, and delivers payloads with exponential backoff, idempotency keys, dead-letter handling, and SSRF protection.
 
 ## Screenshots
 
-### Operations Console Dashboard
+### Dashboard
 ![FlowRelay Dashboard](docs/screenshots/dashboard.png)
 
-### Event Inspector
-![FlowRelay Event Inspector](docs/screenshots/event-inspector.png)
+### Event inspector
+![FlowRelay Event inspector](docs/screenshots/event-inspector.png)
 
-### Dead Letter Queue
-![FlowRelay Dead Letters](docs/screenshots/dead-letters.png)
+### Dead letter queue
+![FlowRelay Dead letters](docs/screenshots/dead-letters.png)
 
-### Endpoint Settings & Routing Rules
-![FlowRelay Endpoint Settings](docs/screenshots/endpoint-settings.png)
+### Endpoint settings and routing rules
+![FlowRelay Endpoint settings](docs/screenshots/endpoint-settings.png)
 
 ## Quick Start
 
@@ -37,29 +37,29 @@ Open `http://localhost:3000`.
 
 ## Demo Login (Fictional Workspace)
 
-The seed script creates a fictional cabinetry and timber shop workspace called **Northfield Millwork (Fictional Demo)** so you can explore the console without configuring external services or API keys.
+The seed script creates a fictional cabinetry and timber shop workspace called **Northfield Millwork (Fictional Demo)** so you can explore it without configuring external services or API keys.
 
-- Click **One-Click Demo Login** on the sign-in page, or sign in manually with:
+- Click **Open demo workspace** on the sign-in page, or sign in manually with:
   - Email: `hannah.reid@northfield-demo.example`
   - Password: `northfield-demo-pass`
   - Role: `OWNER`
 
 ### Local Simulated Receivers
 
-The demo workspace includes three built-in simulated receivers under `/api/demo/receivers/*` (labelled `LOCAL SIM` in the UI):
+The demo workspace includes three built-in simulated receivers under `/api/demo/receivers/*` (labelled `Local simulation` in the UI):
 
 1. `Ledger Webhook Receiver` (`/api/demo/receivers/ledger`): returns `200 OK` immediately.
 2. `Shop Floor Sync` (`/api/demo/receivers/shop-floor`): returns `503 Service Unavailable` on attempt 1, then succeeds with `200 OK` on retry.
-3. `Legacy ERP Bridge` (`/api/demo/receivers/legacy-erp`): returns `502 Bad Gateway` on automatic attempts until exhausted into Dead Letters, then succeeds with `200 OK` when you click **Replay Delivery**.
+3. `Legacy ERP Bridge` (`/api/demo/receivers/legacy-erp`): returns `502 Bad Gateway` on automatic attempts until exhausted into Dead letters, then succeeds with `200 OK` when you click **Replay delivery**.
 
-Use the built-in **Test Sender** (`/test-sender` or the Quick Test Sender panel on the dashboard) to fire sample payloads and watch retries and dead-letter recovery live.
+Use the built-in **Test sender** (`/test-sender` or the quick test sender on the dashboard) to fire sample payloads and watch retries and dead-letter recovery live.
 
 ## Architecture Summary
 
 - **Framework**: Next.js App Router + TypeScript + Tailwind CSS
 - **Database**: Prisma ORM + SQLite (with WAL mode enabled)
 - **Auth**: Per-user `scrypt` password hashes, workspace memberships with `OWNER` role, and HMAC-signed `HttpOnly` session cookies
-- **Delivery Engine**: In-process polling worker started via Next.js `instrumentation.ts` (plus a standalone `npm run worker` entrypoint) with atomic row locking, exponential backoff (`2s`, `4s`, `8s`, ...), idempotency keys, and Dead Letter Queue
+- **Delivery Engine**: In-process polling worker started via Next.js `instrumentation.ts` (plus a standalone `npm run worker` entrypoint) with atomic row locking, exponential backoff (`2s`, `4s`, `8s`, ...), idempotency keys, and Dead letter queue
 - **Security**: SSRF guard on destination URLs (`src/lib/ssrf.ts`), outbound request timeouts, 64 KB response body cap, and manual redirect blocking
 
 Read [docs/architecture.md](docs/architecture.md) for the full pipeline diagram and technical notes.

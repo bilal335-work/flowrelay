@@ -378,7 +378,7 @@ export function InspectorClient({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-            Event Inspector
+            Event inspector
           </h1>
           <p className="mt-1 text-[13.5px] text-[var(--text-secondary)] max-w-[65ch]">
             Inspect raw inbound payloads, signature verification, headers, and outbound delivery attempts.
@@ -387,7 +387,7 @@ export function InspectorClient({
       </div>
 
       {/* Quiet filter toolbar with visible labels */}
-      <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] px-4 py-3 flex flex-wrap items-end justify-between gap-4">
+      <div className="border-t border-[var(--border-hairline)] pt-5 flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-wrap items-end gap-4">
           <div>
             <label
@@ -450,7 +450,7 @@ export function InspectorClient({
           <Switch
             checked={autoPoll}
             onChange={setAutoPoll}
-            className="px-2.5 py-1.5 text-[12px] bg-[var(--bg-inset)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
+            className="text-[12px] text-[var(--text-secondary)]"
             label={<span>Auto-poll (2s)</span>}
           />
 
@@ -466,10 +466,10 @@ export function InspectorClient({
 
       {/* Master-detail split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
-          <div className="px-3.5 py-2.5 bg-[var(--bg-rail)] border-b border-[var(--border-hairline)] flex items-center justify-between text-[12px]">
+        <aside className="lg:col-span-4 border-t border-[var(--border-hairline)]">
+          <div className="py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between text-[12px]">
             <span className="font-semibold text-[var(--text-primary)]">
-              Event tape ({events.length})
+              Events ({events.length})
             </span>
             <span className="text-[11px] text-[var(--text-muted)]">Newest first</span>
           </div>
@@ -481,7 +481,7 @@ export function InspectorClient({
                   Loading events
                 </span>
                 {Array.from({ length: 5 }, (_, idx) => (
-                  <div key={idx} className="px-3.5 py-3 space-y-2">
+                  <div key={idx} className="py-3 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <span className="fr-skeleton h-3 w-36 rounded-[var(--radius-chip)]" />
                       <span className="fr-skeleton h-4 w-16 rounded-[var(--radius-chip)]" />
@@ -496,7 +496,7 @@ export function InspectorClient({
             ) : events.length === 0 ? (
               <div
                 key={loadCounter}
-                className={`p-4 text-[13px] text-[var(--text-secondary)] space-y-3${
+                className={`py-4 text-[13px] text-[var(--text-secondary)] space-y-3${
                   loadCounter > 0 ? " fr-handoff-in" : ""
                 }`}
               >
@@ -535,9 +535,9 @@ export function InspectorClient({
                     No events yet. Send a sample webhook in{" "}
                     <Link
                       href="/test-sender"
-                      className="text-[var(--accent)] hover:text-[var(--accent-hover)] hover:underline"
+                      className="text-[var(--text-primary)] underline underline-offset-2 hover:no-underline"
                     >
-                      Test Sender
+                      Test sender
                     </Link>
                     .
                   </p>
@@ -597,13 +597,13 @@ export function InspectorClient({
                             /{evt.endpoint.slug}
                           </span>
                           <span className="font-mono tabular-nums text-[var(--text-muted)] shrink-0">
-                            {evt.deliveries.length} dest
+                            {evt.deliveries.length} destination{evt.deliveries.length === 1 ? "" : "s"}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
                           <span className="font-mono truncate">{evt.id.slice(0, 16)}</span>
                           <span className="shrink-0">
-                            Sig: {evt.signatureStatus.toLowerCase()}
+                            Signature {evt.signatureStatus.toLowerCase()}
                           </span>
                         </div>
                       </div>
@@ -617,13 +617,13 @@ export function InspectorClient({
 
         <section className="lg:col-span-8 space-y-4">
           {!selectedEvent ? (
-            <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-6 text-[13.5px] text-[var(--text-secondary)]">
-              Select an event from the tape to inspect its payload, packet path, and delivery attempts.
+            <div className="border-t border-[var(--border-hairline)] pt-6 text-[13.5px] text-[var(--text-secondary)]">
+              Select an event to inspect its payload, delivery path and attempts.
             </div>
           ) : (
             <>
               {/* Event summary & packet path stepper */}
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-4">
+              <div className="border-t border-[var(--border-hairline)] pt-5 space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -640,14 +640,14 @@ export function InspectorClient({
                   <div className="text-left sm:text-right text-[11px] font-mono text-[var(--text-muted)] space-y-0.5 break-all">
                     <div>Received: {new Date(selectedEvent.receivedAt).toISOString()}</div>
                     <div>Source IP: {selectedEvent.sourceIp || "unknown"}</div>
-                    <div>Idempotency Key: {selectedEvent.idempotencyKey || "none"}</div>
+                    <div>Idempotency key: {selectedEvent.idempotencyKey || "none"}</div>
                   </div>
                 </div>
 
                 {/* Packet path stepper: Receive -> Verify -> Route -> Retry -> Dead letter */}
                 <div
-                  aria-label="Packet delivery path"
-                  className="bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] p-3"
+                  aria-label="Delivery path"
+                  className="border-y border-[var(--border-hairline)] py-3"
                 >
                   <ol className="grid grid-cols-2 sm:grid-cols-5 gap-3">
                     {buildPacketPath(selectedEvent).map((step, index, all) => (
@@ -671,7 +671,7 @@ export function InspectorClient({
                           )}
                         </div>
                         <span
-                          className={`pl-4 text-[11px] font-mono ${STEP_TONE_TEXT[step.tone]}`}
+                          className={`pl-4 text-[12px] ${STEP_TONE_TEXT[step.tone]}`}
                         >
                           {step.stateLabel}
                         </span>
@@ -681,22 +681,22 @@ export function InspectorClient({
                 </div>
 
                 {replayFeedback && (
-                  <div className="px-3 py-2 text-[12px] bg-[var(--status-delivered-bg)] text-[var(--status-delivered)] border border-[var(--status-delivered-border)] rounded-[var(--radius-control)]">
+                  <div className="px-3 py-2 text-[12px] bg-[var(--bg-inset)] text-[var(--status-delivered)] rounded-[var(--radius-control)]">
                     {replayFeedback}
                   </div>
                 )}
               </div>
 
               {/* Delivery attempts timeline */}
-              <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
-                <div className="px-4 py-2.5 bg-[var(--bg-rail)] border-b border-[var(--border-hairline)] flex items-center justify-between">
+              <div className="border-t border-[var(--border-hairline)]">
+                <div className="py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
                   <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">
                     Delivery attempts ({selectedEvent.deliveries.length})
                   </h3>
                 </div>
 
                 {selectedEvent.deliveries.length === 0 ? (
-                  <div className="p-4 text-[13px] text-[var(--text-secondary)]">
+                  <div className="py-4 text-[13px] text-[var(--text-secondary)]">
                     {selectedEvent.status === "REJECTED"
                       ? "Event was rejected at ingest due to signature verification; no deliveries were queued."
                       : "No active destinations matched this event's filter rules."}
@@ -707,7 +707,7 @@ export function InspectorClient({
                       const showNextAttempt =
                         del.status === "RETRYING" || del.status === "PENDING";
                       return (
-                        <div key={del.id} className="p-4 space-y-3">
+                        <div key={del.id} className="py-4 space-y-3">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="min-w-0 space-y-1">
                               <div className="flex items-center gap-2 flex-wrap">
@@ -718,9 +718,9 @@ export function InspectorClient({
                                   status={del.status}
                                   code={del.lastStatusCode}
                                 />
-                                {del.destination.isSimulated && (
-                                  <span className="px-1.5 py-0.5 text-[11px] font-medium bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)]">
-                                    Local sim
+                                {del.destination.isSimulated && !del.destination.name.includes("Local Simulation") && (
+                                  <span className="text-[12px] text-[var(--text-muted)]">
+                                    Local simulation
                                   </span>
                                 )}
                               </div>
@@ -728,7 +728,7 @@ export function InspectorClient({
                                 POST {del.destination.url}
                               </div>
                               <div className="text-[11px] font-mono text-[var(--text-muted)] break-all">
-                                Idempotency: {del.idempotencyKey} · Attempts: {del.attemptCount}/{del.maxAttempts}
+                                Idempotency key {del.idempotencyKey} · Attempts {del.attemptCount}/{del.maxAttempts}
                                 {del.replayCount > 0 ? ` · Replays: ${del.replayCount}` : ""}
                                 {showNextAttempt
                                   ? ` · Next attempt: ${formatTimeHms(del.nextAttemptAt)}`
@@ -743,9 +743,9 @@ export function InspectorClient({
                                 busyLabel="Replaying..."
                                 disabled={del.status === "PROCESSING"}
                                 onClick={() => void handleReplay(del.id)}
-                                className="px-3.5 py-1.5 text-[12px] font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] text-[var(--text-on-accent)] rounded-[var(--radius-control)] shrink-0"
+                                className="px-3.5 py-1.5 text-[12px] font-semibold bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)] shrink-0"
                               >
-                                Replay Delivery
+                                Replay delivery
                               </ProgressButton>
                               {del.status === "PROCESSING" && (
                                 <span className="text-[11px] text-[var(--text-muted)]">
@@ -756,16 +756,16 @@ export function InspectorClient({
                           </div>
 
                           {del.lastError && del.status !== "DELIVERED" && (
-                            <div className="px-3 py-2 text-[12px] font-mono bg-[var(--status-failed-bg)] text-[var(--status-failed)] border border-[var(--status-failed-border)] rounded-[var(--radius-control)]">
+                            <div className="px-3 py-2 text-[12px] font-mono bg-[var(--bg-inset)] text-[var(--status-failed)] rounded-[var(--radius-control)]">
                               Last error: {del.lastError}
                             </div>
                           )}
 
                           {del.attempts.length > 0 && (
-                            <div className="border border-[var(--border-hairline)] rounded-[var(--radius-control)] overflow-x-auto">
-                              <table className="w-full text-left border-collapse text-[11px]">
+                            <div className="border-y border-[var(--border-hairline)] overflow-x-auto">
+                              <table className="fr-table w-full text-left border-collapse text-[11px]">
                                 <thead>
-                                  <tr className="bg-[var(--bg-rail)] border-b border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-muted)]">
+                                  <tr className="border-b border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-muted)]">
                                     <th className="py-1.5 px-2.5 font-medium text-right w-10">#</th>
                                     <th className="py-1.5 px-2.5 font-medium">Mode</th>
                                     <th className="py-1.5 px-2.5 font-medium">Status</th>
@@ -778,7 +778,7 @@ export function InspectorClient({
                                   {del.attempts.map((att) => (
                                     <tr
                                       key={att.id}
-                                      className="odd:bg-transparent even:bg-[var(--bg-inset)]/60 hover:bg-[var(--bg-raised)]"
+                                      className="hover:bg-[var(--bg-surface)]"
                                     >
                                       <td className="py-1.5 px-2.5 text-right tabular-nums text-[var(--text-primary)]">
                                         {att.attemptNumber}
@@ -819,8 +819,8 @@ export function InspectorClient({
 
               {/* Payload and headers in mono inset panels */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
-                  <div className="px-3.5 py-2 bg-[var(--bg-rail)] border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+                <div className="border-t border-[var(--border-hairline)]">
+                  <div className="py-2 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
                     <span className="text-[12px] font-semibold text-[var(--text-primary)]">
                       Inbound payload
                     </span>
@@ -841,8 +841,8 @@ export function InspectorClient({
                   </pre>
                 </div>
 
-                <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
-                  <div className="px-3.5 py-2 bg-[var(--bg-rail)] border-b border-[var(--border-hairline)]">
+                <div className="border-t border-[var(--border-hairline)]">
+                  <div className="py-2 border-b border-[var(--border-hairline)]">
                     <span className="text-[12px] font-semibold text-[var(--text-primary)]">
                       Inbound headers
                     </span>
@@ -851,7 +851,7 @@ export function InspectorClient({
                     {parseHeaders(selectedEvent.headersJson).map(([key, val]) => (
                       <div
                         key={key}
-                        className="px-3.5 py-2 grid grid-cols-12 gap-2 odd:bg-transparent even:bg-[var(--bg-surface)]/40"
+                        className="px-3.5 py-2 grid grid-cols-12 gap-2 odd:bg-transparent "
                       >
                         <span className="col-span-5 text-[var(--text-secondary)] truncate" title={key}>
                           {key}

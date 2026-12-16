@@ -101,7 +101,7 @@ const DEMO_TAPE_EVENTS: DemoTapeEvent[] = [
     eventType: "order.draft_saved",
     endpoint: "/order-desk",
     status: "FILTERED",
-    httpCode: "—",
+    httpCode: "",
     latency: "2ms",
     attempts: "0/0",
     routeSummary: "Stored raw event; skipped outbound dispatch because event equals order.draft_saved.",
@@ -128,15 +128,15 @@ const SCOPE_ITEMS = [
   },
   {
     title: "Per-destination filter and map rules",
-    body: "Matches dot-path rules (equals, not_equals, contains, exists) and reshapes payloads in MERGE or MAPPED_ONLY mode.",
+    body: "Matches dot-path rules (equals, not_equals, contains, exists) and reshapes payloads in merge or mapped only mode.",
   },
   {
     title: "SSRF guard before every fetch",
     body: "Resolves destination DNS and blocks private RFC1918, CGNAT, loopback, and cloud metadata IPs plus redirects.",
   },
   {
-    title: "Exponential backoff and Dead Letters",
-    body: "Retries transient failures at 2s, 4s, and 8s intervals with deterministic idempotency keys and manual one-click replay.",
+    title: "Exponential backoff and Dead letters",
+    body: "Retries transient failures at 2s, 4s, and 8s intervals with deterministic idempotency keys and manual replay.",
   },
   {
     title: "Single-node small-team scope",
@@ -242,11 +242,11 @@ export function AuthPortal() {
               aria-label="Fictional demo event inspector preview"
               className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] shadow-[var(--shadow-artefact)] overflow-hidden"
             >
-              <div className="px-4 py-2.5 bg-[var(--bg-rail)] border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+              <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[12px] font-semibold text-[var(--text-primary)]">
-                  Event inspector trace
+                  Event inspector
                 </span>
-                <span className="px-2 py-0.5 text-[11px] font-medium bg-[var(--bg-inset)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[var(--radius-chip)]">
+                <span className="text-[12px] text-[var(--text-muted)]">
                   Fictional demo data: Northfield Millwork
                 </span>
               </div>
@@ -285,19 +285,19 @@ export function AuthPortal() {
                           </div>
                           <StatusBadge
                             status={evt.status}
-                            code={evt.httpCode === "—" ? null : evt.httpCode}
+                            code={evt.httpCode === "" ? null : evt.httpCode}
                           />
                         </div>
                         <div className="mt-1 flex items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
                           <span className="truncate">{evt.endpoint}</span>
                           <span className="tabular-nums shrink-0">
-                            {evt.latency} · {evt.attempts} att
+                            {evt.latency} · {evt.attempts} attempts
                           </span>
                         </div>
                       </button>
                     );
                   })}
-                  <div aria-hidden="true" className="mt-auto px-3.5 py-2.5 flex items-center gap-2 text-[11px] font-mono text-[var(--text-muted)]">
+                  <div aria-hidden="true" className="mt-auto px-3.5 py-2.5 flex items-center gap-2 text-[11px] text-[var(--text-muted)]">
                     <span className="text-[var(--text-secondary)]">Receive</span>
                     <span className="flex-1 h-px bg-[var(--border-strong)]" />
                     <span className="text-[var(--text-secondary)]">Verify</span>
@@ -339,7 +339,7 @@ export function AuthPortal() {
                 id="scope-heading"
                 className="text-[12px] font-semibold text-[var(--text-primary)]"
               >
-                Scope and guarantees
+                What it does
               </h2>
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
                 {SCOPE_ITEMS.map((item) => (
@@ -359,45 +359,45 @@ export function AuthPortal() {
             </section>
           </div>
 
-          {/* Right column: Demo login first, then Sign In / Create Workspace */}
+          {/* Right column: Demo login first, then Sign in / Create workspace */}
           <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
-            <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-6 space-y-4">
+            <section className="border-t border-[var(--border-hairline)] pt-6 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <span className="inline-block text-[11px] font-medium text-[var(--status-retrying)] mb-1">
+                  <span className="inline-block text-[12px] text-[var(--text-muted)] mb-1">
                     Fictional demo workspace
                   </span>
                   <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">
                     Northfield Millwork
                   </h2>
                 </div>
-                <span className="px-2 py-0.5 text-[11px] font-mono bg-[var(--bg-inset)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[var(--radius-chip)] shrink-0">
-                  OWNER
+                <span className="text-[12px] text-[var(--text-muted)] shrink-0">
+                  Owner
                 </span>
               </div>
 
               <p className="text-[14px] text-[var(--text-secondary)] leading-relaxed">
-                Pre-seeded with fictional endpoints (<span className="font-mono text-[var(--text-primary)]">Order Desk</span> and <span className="font-mono text-[var(--text-primary)]">Yard Tracker</span>), local simulated receivers (200 OK, 503 retry recovery, and a 502 dead-letter ready to replay), and a built-in test sender.
+                Pre-seeded with fictional endpoints (Order Desk and Yard Tracker), local simulated receivers (200 OK, 503 retry recovery, and a 502 dead-letter ready to replay), and a built-in test sender.
               </p>
 
               <button
                 type="button"
                 onClick={handleDemoLogin}
                 disabled={busy}
-                className="w-full py-2.5 px-4 text-[13px] font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] text-[var(--text-on-accent)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 px-4 text-[13px] font-semibold bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
               >
-                {busy ? "Opening demo workspace..." : "One-Click Demo Login"}
+                {busy ? "Opening demo workspace..." : "Open demo workspace"}
               </button>
 
-              <div className="border-t border-[var(--border-hairline)] pt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
+              <div className="border-t border-[var(--border-hairline)] pt-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--text-muted)]">
                 <span className="truncate">hannah.reid@northfield-demo.example</span>
-                <span>Local sim ready</span>
+                <span>Local simulation ready</span>
               </div>
             </section>
 
             <section
               id="auth-panel"
-              className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-6"
+              className="border-t border-[var(--border-hairline)] pt-6"
             >
               <div className="flex border-b border-[var(--border-hairline)] mb-5 gap-6">
                 <button
@@ -413,7 +413,7 @@ export function AuthPortal() {
                       : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] font-normal"
                   }`}
                 >
-                  Sign In
+                  Sign in
                 </button>
                 <button
                   type="button"
@@ -428,14 +428,14 @@ export function AuthPortal() {
                       : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)] font-normal"
                   }`}
                 >
-                  Create Workspace
+                  Create workspace
                 </button>
               </div>
 
               {error && (
                 <div
                   role="alert"
-                  className="mb-4 px-3 py-2 text-[12px] bg-[var(--status-failed-bg)] text-[var(--status-failed)] border border-[var(--status-failed-border)] rounded-[var(--radius-control)]"
+                  className="mb-4 px-3 py-2 text-[12px] bg-[var(--bg-inset)] text-[var(--status-failed)] rounded-[var(--radius-control)]"
                 >
                   {error}
                 </div>
@@ -542,8 +542,8 @@ export function AuthPortal() {
                   {busy
                     ? "Submitting..."
                     : mode === "login"
-                      ? "Sign In"
-                      : "Create Account & Workspace"}
+                      ? "Sign in"
+                      : "Create workspace"}
                 </button>
               </form>
             </section>

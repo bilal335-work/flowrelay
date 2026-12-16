@@ -33,7 +33,7 @@ interface DashboardClientProps {
 const QUICK_PRESETS = [
   {
     id: "standard-order",
-    label: "Order Placed (Triggers 503 -> 200 Retry Sim)",
+    label: "Order placed, retry succeeds after a 503",
     payload: JSON.stringify(
       {
         event: "order.placed",
@@ -54,7 +54,7 @@ const QUICK_PRESETS = [
   },
   {
     id: "rush-order",
-    label: "Rush Order (Triggers Dead Letter Sim on Legacy ERP)",
+    label: "Rush order, dead letters on the legacy ERP",
     payload: JSON.stringify(
       {
         event: "order.placed",
@@ -75,7 +75,7 @@ const QUICK_PRESETS = [
   },
   {
     id: "filtered-draft",
-    label: "Draft Quote (Filtered by Destination Rules)",
+    label: "Draft quote, filtered by destination rules",
     payload: JSON.stringify(
       {
         event: "order.draft_saved",
@@ -268,10 +268,10 @@ export function DashboardClient({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-            Operations Console
+            Dashboard
           </h1>
           <p className="mt-1 text-[13.5px] text-[var(--text-secondary)] max-w-[65ch]">
-            Live webhook tape, delivery trace, and endpoint routing backed by SQLite.
+            Events, delivery attempts and endpoint routing, stored in SQLite.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -286,82 +286,25 @@ export function DashboardClient({
             href="/test-sender"
             className="px-3 py-1.5 text-[12px] font-medium bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-raised)] rounded-[var(--radius-control)]"
           >
-            Open Test Sender
+            Open test sender
           </Link>
         </div>
       </div>
 
-      {/* Hairline stat strip (one large hero figure) + 24h signal trace */}
-      <section
-        aria-label="Workspace signal summary"
-        className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden"
-      >
-        <div className="grid grid-cols-2 lg:grid-cols-4 [&>*:nth-child(odd)]:border-r [&>*:nth-child(odd)]:border-[var(--border-hairline)] [&>*:nth-child(n+3)]:border-t [&>*:nth-child(n+3)]:border-[var(--border-hairline)] lg:[&>*]:border-t-0 lg:[&>*:not(:last-child)]:border-r lg:[&>*]:border-[var(--border-hairline)]">
-          <div className="px-4 py-3 flex items-baseline justify-between gap-2">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-              Received events
-            </span>
-            <span className="text-[28px] leading-none font-mono font-semibold tabular-nums text-[var(--text-primary)]">
-              {stats.received}
-            </span>
-          </div>
-          <div className="px-4 py-3 flex items-baseline justify-between gap-2">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-              Delivered
-            </span>
-            <span className="text-[18px] leading-none font-mono font-semibold tabular-nums text-[var(--status-delivered)]">
-              {stats.delivered}
-            </span>
-          </div>
-          <div className="px-4 py-3 flex items-baseline justify-between gap-2">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-              Retrying / queued
-            </span>
-            <span className="text-[18px] leading-none font-mono font-semibold tabular-nums text-[var(--status-retrying)]">
-              {stats.retrying}
-            </span>
-          </div>
-          <div className="px-4 py-3 flex items-baseline justify-between gap-2">
-            <span className="text-[12px] font-medium text-[var(--text-secondary)]">
-              Failed / dead
-            </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-[18px] leading-none font-mono font-semibold tabular-nums text-[var(--status-failed)]">
-                {stats.failed}
-              </span>
-              <span className="text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
-                ({stats.deadLetterCount} dead)
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Signal trace baseline */}
-        <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-inset)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-4 text-[11px] text-[var(--text-secondary)]">
-            <span className="font-semibold text-[var(--text-primary)]">
-              24-hour delivery signal trace
-            </span>
-            <span className="inline-flex items-center gap-3 text-[var(--text-muted)]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-delivered)] inline-block" />
-                Delivered
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-retrying)] inline-block" />
-                Retrying
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-failed)] inline-block" />
-                Failed
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--border-strong)] inline-block" />
-                Idle
-              </span>
-            </span>
-          </div>
-
+      {/* Calm inline summary, then the 24 hour trace as a thin artefact */}
+      <section aria-label="Workspace summary" className="border-t border-[var(--border-hairline)] pt-4 space-y-3">
+        <p className="text-[13.5px] text-[var(--text-secondary)]">
+          <span className="font-semibold tabular-nums text-[var(--text-primary)]">{stats.received}</span> events received
+          <span aria-hidden="true" className="text-[var(--text-muted)]"> · </span>
+          <span className="font-semibold tabular-nums text-[var(--status-delivered)]">{stats.delivered}</span> delivered
+          <span aria-hidden="true" className="text-[var(--text-muted)]"> · </span>
+          <span className="font-semibold tabular-nums text-[var(--status-retrying)]">{stats.retrying}</span> retrying or queued
+          <span aria-hidden="true" className="text-[var(--text-muted)]"> · </span>
+          <span className="font-semibold tabular-nums text-[var(--status-failed)]">{stats.failed}</span> failed
+          <span className="text-[var(--text-muted)]"> ({stats.deadLetterCount} dead letters)</span>
+        </p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="text-[12px] text-[var(--text-muted)]">Last 24 hours</span>
           <div
             className="flex items-end gap-1 pb-0.5 border-b border-[var(--border-strong)] flex-1 min-w-[220px] max-w-[520px]"
             role="img"
@@ -370,11 +313,11 @@ export function DashboardClient({
             {hourlyTicks.map((tick) => {
               const barClass =
                 tick.state === "fail"
-                  ? "bg-[var(--status-failed)] h-4"
+                  ? "bg-[var(--status-failed)] h-3.5"
                   : tick.state === "ok"
-                    ? "bg-[var(--status-delivered)] h-4"
+                    ? "bg-[var(--status-delivered)] h-3.5"
                     : tick.state === "pending"
-                      ? "bg-[var(--status-retrying)] h-3"
+                      ? "bg-[var(--status-retrying)] h-2.5"
                       : "bg-[var(--border-hairline)] h-1.5";
               return (
                 <span
@@ -385,47 +328,61 @@ export function DashboardClient({
               );
             })}
           </div>
+          <span className="inline-flex items-center gap-3 text-[11px] text-[var(--text-muted)]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-delivered)] inline-block" />
+              Delivered
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-retrying)] inline-block" />
+              Retrying
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-failed)] inline-block" />
+              Failed
+            </span>
+          </span>
         </div>
       </section>
 
       {/* Two uneven columns: wider event tape left, quick sender + endpoints right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-8 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
-          <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+        <section className="lg:col-span-8 border-t border-[var(--border-hairline)]">
+          <div className="py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
             <h2 className="text-[12px] font-semibold text-[var(--text-primary)]">
-              Recent Webhook Events
+              Recent webhook events
             </h2>
             <Link
               href="/events"
-              className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+              className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
             >
-              Open Event Inspector -&gt;
+              Open event inspector
             </Link>
           </div>
 
           {events.length === 0 ? (
-            <div className="p-6 text-[13.5px] text-[var(--text-secondary)]">
+            <div className="py-6 text-[13.5px] text-[var(--text-secondary)]">
               No events recorded yet. Use the{" "}
               <Link
                 href="/test-sender"
-                className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
               >
-                Test Sender
+                Test sender
               </Link>{" "}
               to send a sample webhook.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+              <table className="fr-table w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-muted)] bg-[var(--bg-rail)]">
+                  <tr className="border-b border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-muted)]">
                     <th className="py-2 px-3 font-medium">Event</th>
                     <th className="py-2 px-3 font-medium hidden sm:table-cell">Endpoint</th>
                     <th className="py-2 px-3 font-medium hidden md:table-cell">Signature</th>
                     <th className="py-2 px-3 font-medium">Status</th>
                     <th className="py-2 px-3 font-medium text-right hidden md:table-cell">Deliveries</th>
                     <th className="py-2 px-3 font-medium text-right">Time</th>
-                    <th className="py-2 px-3 font-medium text-right">Action</th>
+                    <th className="py-2 px-3 font-medium text-right hidden sm:table-cell">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--border-hairline)] text-[12px]">
@@ -438,12 +395,15 @@ export function DashboardClient({
                     return (
                       <tr
                         key={evt.id}
-                        className="odd:bg-transparent even:bg-[var(--bg-inset)]/60 hover:bg-[var(--bg-raised)] transition-colors h-[40px]"
+                        className="hover:bg-[var(--bg-surface)] transition-colors h-[40px]"
                       >
                         <td className="py-2 px-3 whitespace-nowrap">
-                          <div className="font-mono text-[12px] font-medium text-[var(--text-primary)]">
+                          <Link
+                            href={`/events?selected=${evt.id}`}
+                            className="font-mono text-[12px] font-medium text-[var(--text-primary)] hover:underline"
+                          >
                             {eventType ?? evt.id.slice(0, 14)}
-                          </div>
+                          </Link>
                           {eventType && (
                             <div className="font-mono text-[11px] text-[var(--text-muted)]">
                               {evt.id.slice(0, 14)}
@@ -467,10 +427,10 @@ export function DashboardClient({
                         <td className="py-2 px-3 font-mono text-[11px] tabular-nums text-[var(--text-muted)] whitespace-nowrap text-right">
                           {formatTimeHms(evt.receivedAt)}
                         </td>
-                        <td className="py-2 px-3 text-right whitespace-nowrap">
+                        <td className="py-2 px-3 text-right whitespace-nowrap hidden sm:table-cell">
                           <Link
                             href={`/events?selected=${evt.id}`}
-                            className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                            className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
                           >
                             Inspect
                           </Link>
@@ -485,16 +445,16 @@ export function DashboardClient({
         </section>
 
         <div className="lg:col-span-4 space-y-6">
-          <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+          <section className="border-t border-[var(--border-hairline)]">
+            <div className="py-3 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
               <h2 className="text-[12px] font-semibold text-[var(--text-primary)]">
-                Quick Test Sender (Local Sim)
+                Quick test sender
               </h2>
-              <span className="px-1.5 py-0.5 text-[11px] font-medium bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)] shrink-0">
-                Simulation
+              <span className="text-[12px] text-[var(--text-muted)] shrink-0">
+                Local simulation
               </span>
             </div>
-            <div className="p-4 space-y-3">
+            <div className="py-4 space-y-3">
               <div>
                 <label
                   htmlFor="quick-sender-endpoint"
@@ -506,7 +466,7 @@ export function DashboardClient({
                   id="quick-sender-endpoint"
                   value={selectedEndpointId}
                   onChange={(e) => setSelectedEndpointId(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-[12px] bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] font-mono"
+                  className="w-full px-2.5 py-1.5 text-[12px] bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                 >
                   {endpoints.map((ep) => (
                     <option key={ep.id} value={ep.id}>
@@ -541,16 +501,16 @@ export function DashboardClient({
                 busyLabel="Sending signed webhook..."
                 disabled={endpoints.length === 0}
                 onClick={handleQuickSend}
-                className="w-full py-2 px-3 text-[12.5px] font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] text-[var(--text-on-accent)] rounded-[var(--radius-control)]"
+                className="w-full py-2 px-3 text-[12.5px] font-semibold bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)]"
               >
-                Send Test Webhook
+                Send test webhook
               </ProgressButton>
               {endpoints.length === 0 && (
                 <p className="text-[11px] text-[var(--text-muted)]">
                   Create an endpoint first in{" "}
                   <Link
                     href="/endpoints"
-                    className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                    className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
                   >
                     Endpoints
                   </Link>
@@ -567,9 +527,9 @@ export function DashboardClient({
                   {sendStatus.eventId && (
                     <Link
                       href={`/events?selected=${sendStatus.eventId}`}
-                      className="inline-block text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline pt-0.5"
+                      className="inline-block text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline pt-0.5"
                     >
-                      Watch delivery in Inspector -&gt;
+                      Watch delivery in inspector -&gt;
                     </Link>
                   )}
                 </div>
@@ -577,25 +537,25 @@ export function DashboardClient({
             </div>
           </section>
 
-          <section className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[var(--border-hairline)] flex items-center justify-between">
+          <section className="border-t border-[var(--border-hairline)]">
+            <div className="py-3 border-b border-[var(--border-hairline)] flex items-center justify-between">
               <h2 className="text-[12px] font-semibold text-[var(--text-primary)]">
-                Inbound Endpoints
+                Inbound endpoints
               </h2>
               <Link
                 href="/endpoints"
-                className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                className="text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
               >
                 Manage
               </Link>
             </div>
             <div className="divide-y divide-[var(--border-hairline)]">
               {endpoints.length === 0 ? (
-                <div className="p-4 text-[13px] text-[var(--text-secondary)]">
+                <div className="py-4 text-[13px] text-[var(--text-secondary)]">
                   No endpoints created yet.{" "}
                   <Link
                     href="/endpoints"
-                    className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                    className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
                   >
                     Create one
                   </Link>{" "}
@@ -605,13 +565,13 @@ export function DashboardClient({
                 endpoints.map((ep) => (
                   <div
                     key={ep.id}
-                    className="p-3.5 flex items-start justify-between gap-2 odd:bg-transparent even:bg-[var(--bg-inset)]/60 hover:bg-[var(--bg-raised)] transition-colors"
+                    className="py-3.5 flex items-start justify-between gap-2 hover:bg-[var(--bg-surface)] transition-colors"
                   >
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <Link
                           href={`/endpoints/${ep.id}`}
-                          className="text-[13px] font-semibold text-[var(--text-primary)] hover:text-[var(--accent)] truncate"
+                          className="text-[13px] font-semibold text-[var(--text-primary)] hover:underline truncate"
                         >
                           {ep.name}
                         </Link>
@@ -620,8 +580,8 @@ export function DashboardClient({
                       <div className="mt-1 text-[11px] font-mono text-[var(--text-secondary)] truncate">
                         /api/ingest/{ep.slug}
                       </div>
-                      <div className="mt-1 text-[11px] font-mono tabular-nums text-[var(--text-muted)]">
-                        {ep.destinations.length} dest · {ep._count?.events ?? 0} events
+                      <div className="mt-1 text-[12px] tabular-nums text-[var(--text-muted)]">
+                        {ep.destinations.length} destination{ep.destinations.length === 1 ? "" : "s"} · {ep._count?.events ?? 0} event{(ep._count?.events ?? 0) === 1 ? "" : "s"}
                       </div>
                     </div>
                     <Link

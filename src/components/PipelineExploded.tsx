@@ -18,17 +18,17 @@ const LAYERS: PipelineLayer[] = [
     label: "Receive",
     summary: "Raw body and headers persisted on ingest",
     detail: "POST /api/ingest/:slug",
-    offsetY: -40,
-    offsetX: -10,
-    rotateX: 1.5,
+    offsetY: -20,
+    offsetX: -5,
+    rotateX: 0.75,
   },
   {
     step: "02",
     label: "Verify",
     summary: "HMAC-SHA256 checked, invalid rejected with 401",
     detail: "X-FlowRelay-Signature",
-    offsetY: -20,
-    offsetX: 10,
+    offsetY: -10,
+    offsetX: 6,
     rotateX: 0.75,
   },
   {
@@ -37,7 +37,7 @@ const LAYERS: PipelineLayer[] = [
     summary: "Filter rules and field mapping evaluated per destination",
     detail: "Filter + Map",
     offsetY: 0,
-    offsetX: -6,
+    offsetX: -3,
     rotateX: 0,
   },
   {
@@ -45,8 +45,8 @@ const LAYERS: PipelineLayer[] = [
     label: "Retry",
     summary: "Exponential backoff with idempotency keys and SSRF checks",
     detail: "2s / 4s / 8s",
-    offsetY: 20,
-    offsetX: 10,
+    offsetY: 10,
+    offsetX: 5,
     rotateX: -0.75,
   },
   {
@@ -54,9 +54,9 @@ const LAYERS: PipelineLayer[] = [
     label: "Dead letter",
     summary: "Exhausted deliveries parked for manual replay after recovery",
     detail: "POST /replay",
-    offsetY: 40,
-    offsetX: -10,
-    rotateX: -1.5,
+    offsetY: 20,
+    offsetX: -5,
+    rotateX: -0.75,
   },
 ];
 
@@ -149,26 +149,20 @@ export function PipelineExploded() {
           id="pipeline-exploded-heading"
           className="text-[12px] font-semibold text-[var(--text-primary)] flex items-center gap-2"
         >
-          <span aria-hidden="true" className="w-2 h-0.5 bg-[var(--accent)] inline-block" />
-          <span>How a delivery moves</span>
+How a delivery moves
         </h2>
         <p className="text-[14px] text-[var(--text-secondary)] leading-relaxed max-w-[62ch]">
-          Every inbound request passes through five discrete stages in SQLite before and during outbound dispatch.
+          Every request is stored first, then verified, routed and delivered with retries.
         </p>
       </div>
 
       <div
         ref={stackRef}
         style={animated ? ({ perspective: "900px" } as CSSProperties) : undefined}
-        className="relative mt-4 py-8 mx-2"
+        className="relative mt-2 py-6"
       >
-        {/* Vertical connector rail behind the stacked layers */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-5 top-2 bottom-2 w-px bg-[var(--border-hairline)]"
-        />
 
-        <ol className="relative space-y-2">
+        <ol className="relative">
           {LAYERS.map((layer) => {
             const layerStyle: CSSProperties | undefined = animated
               ? {
@@ -181,14 +175,10 @@ export function PipelineExploded() {
               <li
                 key={layer.step}
                 style={layerStyle}
-                className="relative bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+                className="relative border-t border-[var(--border-hairline)] py-4 flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span
-                    aria-hidden="true"
-                    className="w-2 h-px bg-[var(--accent)] shrink-0"
-                  />
-                  <span className="text-[12px] font-mono font-semibold text-[var(--accent)] tabular-nums shrink-0">
+                  <span className="text-[12px] tabular-nums text-[var(--text-muted)] shrink-0">
                     {layer.step}
                   </span>
                   <span className="text-[13px] font-semibold text-[var(--text-primary)] shrink-0 w-24">
@@ -198,7 +188,7 @@ export function PipelineExploded() {
                     {layer.summary}
                   </span>
                 </div>
-                <span className="text-[11px] font-mono text-[var(--text-muted)] border border-[var(--border-hairline)] bg-[var(--bg-inset)] px-2 py-0.5 rounded-[var(--radius-chip)] shrink-0">
+                <span className="text-[11px] font-mono text-[var(--text-muted)] shrink-0">
                   {layer.detail}
                 </span>
               </li>

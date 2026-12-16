@@ -55,7 +55,7 @@ export function EndpointsClient({
     <div className="space-y-5">
       <div>
         <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-          Inbound Endpoints
+          Inbound endpoints
         </h1>
         <p className="text-xs text-[var(--text-secondary)] max-w-[65ch]">
           Each endpoint exposes a unique ingest URL and signing secret, then routes verified events to configured destinations.
@@ -63,10 +63,10 @@ export function EndpointsClient({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <section className="lg:col-span-8 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
-          <div className="px-4 py-2.5 bg-[var(--bg-raised)] border-b border-[var(--border-hairline)]">
+        <section className="lg:col-span-8 border-t border-[var(--border-hairline)]">
+          <div className="py-2.5 border-b border-[var(--border-hairline)]">
             <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-              Workspace Endpoints ({endpoints.length})
+              Workspace endpoints ({endpoints.length})
             </h2>
           </div>
 
@@ -79,20 +79,20 @@ export function EndpointsClient({
               {endpoints.map((ep) => (
                 <div
                   key={ep.id}
-                  className="p-4 flex flex-wrap items-start justify-between gap-3 hover:bg-[var(--bg-rail)] transition-colors"
+                  className="py-4 flex flex-wrap items-start justify-between gap-3 hover:bg-[var(--bg-surface)] transition-colors"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <Link
                         href={`/endpoints/${ep.id}`}
-                        className="text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent)]"
+                        className="text-sm font-semibold text-[var(--text-primary)] hover:underline"
                       >
                         {ep.name}
                       </Link>
                       <StatusBadge status={ep.active ? "ACTIVE" : "PAUSED"} />
                       {ep.requireSignature && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[var(--status-delivered-bg)] text-[var(--status-delivered)] border border-[var(--status-delivered-border)] rounded-[var(--radius-chip)]">
-                          HMAC REQUIRED
+                        <span className="text-[12px] text-[var(--text-muted)]">
+                          HMAC required
                         </span>
                       )}
                     </div>
@@ -102,14 +102,14 @@ export function EndpointsClient({
                     {ep.description && (
                       <p className="text-xs text-[var(--text-secondary)] max-w-[65ch]">{ep.description}</p>
                     )}
-                    <div className="text-[11px] font-mono text-[var(--text-muted)]">
+                    <div className="text-[12px] tabular-nums text-[var(--text-muted)]">
                       {ep.destinations.length} {ep.destinations.length === 1 ? "destination" : "destinations"} · {ep._count?.events ?? 0} {(ep._count?.events ?? 0) === 1 ? "event" : "events"}
                     </div>
                   </div>
 
                   <Link
                     href={`/endpoints/${ep.id}`}
-                    className="px-3 py-1.5 text-xs font-mono bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] shrink-0"
+                    className="px-3 py-1.5 text-xs font-medium bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] shrink-0"
                   >
                     Configure
                   </Link>
@@ -119,13 +119,13 @@ export function EndpointsClient({
           )}
         </section>
 
-        <section className="lg:col-span-4 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-3">
+        <section className="lg:col-span-4 border-t border-[var(--border-hairline)] pt-5 space-y-3">
           <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-            New Inbound Endpoint
+            New inbound endpoint
           </h2>
 
           {error && (
-            <div className="px-3 py-2 text-xs bg-[var(--status-failed-bg)] text-[var(--status-failed)] border border-[var(--status-failed-border)] rounded-[var(--radius-control)]">
+            <div className="px-3 py-2 text-xs bg-[var(--bg-inset)] text-[var(--status-failed)] rounded-[var(--radius-control)]">
               {error}
             </div>
           )}
@@ -188,9 +188,9 @@ export function EndpointsClient({
             <button
               type="submit"
               disabled={creating}
-              className="w-full py-2 text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg-canvas)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
+              className="w-full py-2 text-xs font-medium bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
             >
-              {creating ? "Creating..." : "Create Endpoint"}
+              {creating ? "Creating..." : "Create endpoint"}
             </button>
           </form>
         </section>

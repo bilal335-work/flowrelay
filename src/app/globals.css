@@ -19,13 +19,18 @@
   --text-secondary: #a8b0c0;
   --text-muted: #768195;
 
-  /* Signal accent (vermilion) */
-  --accent: #ff5a36;
-  --accent-hover: #ff7350;
-  --accent-pressed: #e84a2b;
-  --accent-tint: rgba(255, 90, 54, 0.14);
-  --accent-border: rgba(255, 90, 54, 0.42);
+  /* Signal accent, barely used: logo dot, focus, selection, progress edge */
+  --accent: #e4572e;
+  --accent-hover: #ef6a42;
+  --accent-pressed: #cf4a24;
+  --accent-tint: rgba(228, 87, 46, 0.12);
+  --accent-border: rgba(228, 87, 46, 0.38);
   --text-on-accent: #160b07;
+
+  /* Calm primary: light neutral fill, dark text */
+  --primary-bg: #e9ecf2;
+  --primary-hover: #f5f7fa;
+  --primary-text: #10141b;
 
   /* Status colors (status only) */
   --status-delivered: #3fb96b;
@@ -70,7 +75,7 @@ body {
 }
 
 ::selection {
-  background-color: rgba(255, 90, 54, 0.28);
+  background-color: rgba(228, 87, 46, 0.26);
   color: var(--text-primary);
 }
 
@@ -162,8 +167,8 @@ button:active:not(:disabled) {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 90, 54, 0.22) 60%,
-    rgba(255, 90, 54, 0.45) 100%
+    rgba(228, 87, 46, 0.2) 60%,
+    rgba(228, 87, 46, 0.4) 100%
   );
   border-right: 2px solid var(--accent);
   animation: fr-progress-sweep 1.05s cubic-bezier(0.4, 0, 0.6, 1) infinite;
@@ -174,8 +179,9 @@ button:active:not(:disabled) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Gentler, not dead: colour cues stay, movement goes */
   button {
-    transition: none;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
   }
 
   button:active:not(:disabled) {
@@ -192,7 +198,7 @@ button:active:not(:disabled) {
     animation: none;
     width: 100%;
     border-right: none;
-    background: rgba(255, 90, 54, 0.16);
+    background: rgba(228, 87, 46, 0.14);
   }
 
   .fr-handoff-in {
@@ -216,6 +222,16 @@ select {
   scrollbar-width: thin;
 }
 
+/* Tables align to the section edge, hairlines carry the structure */
+.fr-table th:first-child,
+.fr-table td:first-child {
+  padding-left: 0;
+}
+.fr-table th:last-child,
+.fr-table td:last-child {
+  padding-right: 0;
+}
+
 .fr-skip-link {
   position: absolute;
   left: 16px;
@@ -236,7 +252,17 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fr-skip-link {
+  /* Tables align to the section edge, hairlines carry the structure */
+.fr-table th:first-child,
+.fr-table td:first-child {
+  padding-left: 0;
+}
+.fr-table th:last-child,
+.fr-table td:last-child {
+  padding-right: 0;
+}
+
+.fr-skip-link {
     transition: none;
   }
 }

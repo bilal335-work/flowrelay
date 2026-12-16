@@ -22,9 +22,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "FlowRelay - Webhook Signal Routing Console",
+  title: "FlowRelay - webhook relay with retries",
   description:
-    "Self-hosted webhook relay, signature verification, filtering, and retry delivery console for small teams.",
+    "Self-hosted webhook relay with HMAC verification, filtering, retries and dead letters for small teams.",
 };
 
 export default function RootLayout({

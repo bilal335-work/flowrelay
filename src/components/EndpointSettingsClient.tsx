@@ -245,7 +245,7 @@ export function EndpointSettingsClient({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <Link href="/endpoints" className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline">
+            <Link href="/endpoints" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline">
               Endpoints
             </Link>
             <span>/</span>
@@ -253,7 +253,7 @@ export function EndpointSettingsClient({
           </div>
           <div className="mt-1 flex items-center gap-2.5 flex-wrap">
             <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              {endpoint.name} Settings
+              {endpoint.name} settings
             </h1>
             <StatusBadge status={endpoint.active ? "ACTIVE" : "PAUSED"} />
           </div>
@@ -264,17 +264,17 @@ export function EndpointSettingsClient({
             href="/test-sender"
             className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)]"
           >
-            Test This Endpoint
+            Test this endpoint
           </Link>
         </div>
       </div>
 
       {notice && (
         <div
-          className={`px-3.5 py-2.5 text-xs border rounded-[var(--radius-panel)] ${
+          className={`px-3.5 py-2.5 text-xs rounded-[var(--radius-control)] bg-[var(--bg-inset)] ${
             notice.type === "ok"
-              ? "bg-[var(--status-delivered-bg)] text-[var(--status-delivered)] border-[var(--status-delivered-border)]"
-              : "bg-[var(--status-failed-bg)] text-[var(--status-failed)] border-[var(--status-failed-border)]"
+              ? "text-[var(--status-delivered)]"
+              : "text-[var(--status-failed)]"
           }`}
         >
           {notice.text}
@@ -283,14 +283,14 @@ export function EndpointSettingsClient({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <section className="lg:col-span-5 space-y-4">
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-3">
+          <div className="border-t border-[var(--border-hairline)] pt-5 space-y-3">
             <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-              Ingest URL &amp; Signing Secret
+              Ingest URL and signing secret
             </h2>
 
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1">
-                INBOUND POST PATH
+              <div className="text-[12px] text-[var(--text-muted)] mb-1">
+                Inbound POST path
               </div>
               <div className="flex items-center gap-2">
                 <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] truncate">
@@ -309,8 +309,8 @@ export function EndpointSettingsClient({
             </div>
 
             <div>
-              <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--text-muted)] mb-1">
-                HMAC-SHA256 SIGNING SECRET
+              <div className="text-[12px] text-[var(--text-muted)] mb-1">
+                HMAC-SHA256 signing secret
               </div>
               <div className="flex items-center gap-2">
                 <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] truncate">
@@ -346,10 +346,10 @@ export function EndpointSettingsClient({
 
           <form
             onSubmit={handleSaveEndpoint}
-            className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-3"
+            className="border-t border-[var(--border-hairline)] pt-5 space-y-3"
           >
             <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-              Endpoint Behavior
+              Endpoint behaviour
             </h2>
 
             <div>
@@ -403,28 +403,28 @@ export function EndpointSettingsClient({
 
             <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)]">
               <HoldToConfirmButton
-                label="Delete Endpoint"
+                label="Delete endpoint"
                 armedLabel="Press again to delete"
                 onConfirm={handleDeleteEndpoint}
                 ariaLabel={`Delete endpoint ${endpoint.name}`}
-                className="px-3 py-1.5 text-xs font-mono text-[var(--status-failed)] hover:bg-[var(--status-failed-bg)] border border-[var(--status-failed-border)] rounded-[var(--radius-control)] cursor-pointer"
+                className="px-3 py-1.5 text-xs text-[var(--status-failed)] border border-[var(--border-hairline)] hover:border-[var(--status-failed)] rounded-[var(--radius-control)] cursor-pointer"
               />
               <button
                 type="submit"
                 disabled={savingEndpoint}
-                className="px-3.5 py-1.5 text-xs font-semibold bg-[var(--accent)] hover:bg-[var(--accent-hover)] active:bg-[var(--accent-pressed)] text-[var(--text-on-accent)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 text-xs font-semibold bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
               >
-                {savingEndpoint ? "Saving..." : "Save Settings"}
+                {savingEndpoint ? "Saving..." : "Save settings"}
               </button>
             </div>
           </form>
         </section>
 
         <section className="lg:col-span-7 space-y-4">
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] overflow-hidden">
-            <div className="px-4 py-2.5 bg-[var(--bg-raised)] border-b border-[var(--border-hairline)] flex items-center justify-between">
+          <div className="border-t border-[var(--border-hairline)]">
+            <div className="py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
               <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-                Destinations &amp; Routing Rules ({endpoint.destinations.length})
+                Destinations and routing rules ({endpoint.destinations.length})
               </h2>
             </div>
 
@@ -439,7 +439,7 @@ export function EndpointSettingsClient({
                   const rules = parseFilterRules(dest.filterRulesJson);
                   const mappings = parseFieldMappings(dest.fieldMapJson);
                   return (
-                    <div key={dest.id} className="p-4 space-y-2.5">
+                    <div key={dest.id} className="py-4 space-y-2.5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
@@ -447,18 +447,13 @@ export function EndpointSettingsClient({
                               {dest.name}
                             </span>
                             <StatusBadge status={dest.active ? "ACTIVE" : "PAUSED"} />
-                            {dest.isSimulated && (
-                              <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)]">
-                                LOCAL SIM
+                            {dest.isSimulated && !dest.name.includes("Local Simulation") && (
+                              <span className="text-[12px] text-[var(--text-muted)]">
+                                Local simulation
                               </span>
                             )}
                           </div>
                           <div className="mt-1.5 flex items-center gap-2 text-[11px] font-mono text-[var(--text-secondary)]">
-                            <span aria-hidden="true" className="inline-flex items-center gap-1 shrink-0">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
-                              <span className="w-6 h-px bg-[var(--border-strong)]" />
-                              <span className="w-1.5 h-1.5 rounded-full border border-[var(--text-muted)]" />
-                            </span>
                             <span className="break-all">POST {dest.url}</span>
                           </div>
                         </div>
@@ -469,7 +464,7 @@ export function EndpointSettingsClient({
                             onChange={() => void handleToggleDestination(dest)}
                             ariaLabel={`${dest.name} active`}
                             label={
-                              <span className="text-[11px] font-mono text-[var(--text-secondary)]">
+                              <span className="text-[12px] text-[var(--text-secondary)]">
                                 {dest.active ? "Active" : "Paused"}
                               </span>
                             }
@@ -479,20 +474,20 @@ export function EndpointSettingsClient({
                             armedLabel="Confirm remove"
                             onConfirm={() => void handleDeleteDestination(dest.id)}
                             ariaLabel={`Remove destination ${dest.name}`}
-                            className="px-2.5 py-1 text-[11px] font-mono text-[var(--status-failed)] border border-[var(--status-failed-border)] hover:bg-[var(--status-failed-bg)] rounded-[var(--radius-control)] cursor-pointer"
+                            className="px-2.5 py-1 text-[11px] text-[var(--status-failed)] border border-[var(--border-hairline)] hover:border-[var(--status-failed)] rounded-[var(--radius-control)] cursor-pointer"
                           />
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[11px] font-mono bg-[var(--bg-inset)] border-y border-[var(--border-hairline)] px-3 py-2.5 -mx-1">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[12px] border-y border-[var(--border-hairline)] py-2.5">
                         <div>
-                          <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">RETRY &amp; TIMEOUT</div>
+                          <div className="text-[12px] text-[var(--text-muted)]">Retry and timeout</div>
                           <div className="text-[var(--text-primary)] mt-0.5">
                             max {dest.maxAttempts} attempts · {dest.timeoutMs}ms
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">FILTER RULES</div>
+                          <div className="text-[12px] text-[var(--text-muted)]">Filter rules</div>
                           <div className="text-[var(--text-primary)] mt-0.5 break-words">
                             {rules.length === 0
                               ? "Forward all events"
@@ -502,7 +497,7 @@ export function EndpointSettingsClient({
                           </div>
                         </div>
                         <div>
-                          <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">FIELD MAPPING ({dest.mapMode})</div>
+                          <div className="text-[12px] text-[var(--text-muted)]">Field mapping ({dest.mapMode === "MERGE" ? "merge" : "mapped only"})</div>
                           <div className="text-[var(--text-primary)] mt-0.5 break-words">
                             {mappings.length === 0
                               ? "Pass-through payload"
@@ -530,14 +525,14 @@ export function EndpointSettingsClient({
 
           <form
             onSubmit={handleAddDestination}
-            className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-3.5"
+            className="border-t border-[var(--border-hairline)] pt-5 space-y-3.5"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-                Add Destination
+                Add destination
               </h2>
               <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                SSRF guard validates URL &amp; DNS before saving
+                SSRF guard validates the URL and DNS before saving
               </span>
             </div>
 
@@ -623,7 +618,7 @@ export function EndpointSettingsClient({
                   }
                   className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
                 >
-                  <option value="MERGE">MERGE (original + mapped)</option>
+                  <option value="MERGE">Merge, original plus mapped</option>
                   <option value="MAPPED_ONLY">MAPPED_ONLY (mapped keys only)</option>
                 </select>
               </div>
@@ -677,7 +672,7 @@ export function EndpointSettingsClient({
                       { field: "", operator: "equals", value: "" },
                     ])
                   }
-                  className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline cursor-pointer shrink-0"
+                  className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer shrink-0"
                 >
                   + Add filter rule
                 </button>
@@ -757,7 +752,7 @@ export function EndpointSettingsClient({
                       { sourcePath: "", targetKey: "" },
                     ])
                   }
-                  className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline cursor-pointer shrink-0"
+                  className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer shrink-0"
                 >
                   + Add field mapping
                 </button>
@@ -812,9 +807,9 @@ export function EndpointSettingsClient({
             <button
               type="submit"
               disabled={addingDest}
-              className="px-4 py-2 text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg-canvas)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 text-xs font-medium bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
             >
-              {addingDest ? "Validating & Adding..." : "Add Destination"}
+              {addingDest ? "Validating & Adding..." : "Add destination"}
             </button>
           </form>
         </section>

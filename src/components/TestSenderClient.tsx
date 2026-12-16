@@ -188,14 +188,14 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              Built-in Test Sender
+              Test sender
             </h1>
-            <span className="px-1.5 py-0.5 text-[10px] font-mono bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)]">
-              LOCAL SIMULATION
+            <span className="text-[12px] text-[var(--text-muted)]">
+              Local simulation
             </span>
           </div>
           <p className="text-xs text-[var(--text-secondary)] max-w-[65ch]">
-            Send a real HTTP POST to an inbound endpoint and watch signature verification, retries, and simulated receivers run locally.
+            Send a real HTTP POST to an endpoint and watch verification, retries and the simulated receivers run locally.
           </p>
         </div>
       </div>
@@ -203,11 +203,11 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-6 bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-3.5"
+          className="lg:col-span-6 border-t border-[var(--border-hairline)] pt-5 space-y-3.5"
         >
           <div>
             <label htmlFor="test-sender-preset" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-              Scenario Preset
+              Scenario preset
             </label>
             <select
               id="test-sender-preset"
@@ -244,7 +244,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
 
             <div>
               <label htmlFor="test-sender-signature-mode" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-                HMAC Signature Mode
+                HMAC signature mode
               </label>
               <select
                 id="test-sender-signature-mode"
@@ -264,7 +264,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
           <div>
             <div className="flex items-center justify-between mb-1 gap-2">
               <label htmlFor="test-sender-idempotency-key" className="text-xs font-medium text-[var(--text-primary)]">
-                Idempotency-Key header (optional)
+                Idempotency key header (optional)
               </label>
               <div className="flex items-center gap-2 shrink-0">
                 <button
@@ -272,7 +272,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                   onClick={() =>
                     setIdempotencyKey(`sim-${Date.now().toString(36)}`)
                   }
-                  className="text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline cursor-pointer"
+                  className="text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer"
                 >
                   Generate key
                 </button>
@@ -280,7 +280,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                   <button
                     type="button"
                     onClick={() => setIdempotencyKey(lastIdempotencyKey)}
-                    className="text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer"
+                    className="text-[12px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer"
                   >
                     Reuse last
                   </button>
@@ -299,7 +299,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
 
           <div>
             <label htmlFor="test-sender-payload" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-              JSON Payload
+              JSON payload
             </label>
             <textarea
               id="test-sender-payload"
@@ -333,16 +333,16 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
             busy={sending}
             busyLabel="Dispatching..."
             disabled={endpoints.length === 0}
-            className="w-full py-2 text-xs font-medium bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg-canvas)] rounded-[var(--radius-control)]"
+            className="w-full py-2 text-xs font-medium bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)]"
           >
-            Send Test Webhook
+            Send test webhook
           </ProgressButton>
           {endpoints.length === 0 && (
             <p className="text-[11px] text-[var(--text-secondary)]">
               Create an endpoint first in{" "}
               <Link
                 href="/endpoints"
-                className="text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
               >
                 Endpoints
               </Link>
@@ -352,14 +352,14 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
         </form>
 
         <section className="lg:col-span-6 space-y-4">
-          <div className="bg-[var(--bg-surface)] border border-[var(--border-hairline)] rounded-[var(--radius-panel)] p-4 space-y-2.5">
+          <div className="border-t border-[var(--border-hairline)] pt-5 space-y-2.5">
             <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-              Ingest Response &amp; Live Delivery Trace
+              Ingest response and live delivery trace
             </h2>
 
             {!responseInfo ? (
               <p className="text-xs text-[var(--text-secondary)]">
-                Fire a test webhook on the left to watch it move through ingest, signature verification, destination filtering, and exponential-backoff retries.
+                Send a test webhook to watch it move through ingest, verification, filtering and retries.
               </p>
             ) : (
               <div className="space-y-3">
@@ -379,7 +379,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                     <div className="pt-1">
                       <Link
                         href={`/events?selected=${responseInfo.eventId}`}
-                        className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--accent)] hover:underline"
+                        className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
                       >
                         Open full event in Inspector -&gt;
                       </Link>
@@ -410,7 +410,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                         {trackedEvent.deliveries.map((del) => (
                           <div
                             key={del.id}
-                            className="border border-[var(--border-hairline)] bg-[var(--bg-rail)] rounded-[var(--radius-control)] p-3 space-y-2"
+                            className="border border-[var(--border-hairline)] rounded-[var(--radius-control)] p-3 space-y-2"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-semibold text-[var(--text-primary)]">
@@ -428,7 +428,7 @@ export function TestSenderClient({ endpoints }: { endpoints: EndpointRecord[] })
                                 {del.attempts.map((att) => (
                                   <div
                                     key={att.id}
-                                    className="px-2.5 py-1.5 text-[11px] font-mono bg-[var(--bg-raised)] border border-[var(--border-hairline)] rounded-[var(--radius-chip)] flex items-center justify-between gap-2"
+                                    className="py-1.5 text-[11px] font-mono border-b border-[var(--border-hairline)] flex items-center justify-between gap-2"
                                   >
                                     <span>
                                       Attempt #{att.attemptNumber}: HTTP{" "}

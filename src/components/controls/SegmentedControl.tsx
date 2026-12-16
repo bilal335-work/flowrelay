@@ -105,7 +105,7 @@ export function SegmentedControl<T extends string = string>({
       <span
         ref={pillRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-0.5 bottom-0.5 rounded-[var(--radius-chip)] bg-[var(--accent-tint)] border border-[var(--accent-border)] opacity-0"
+        className="pointer-events-none absolute top-0.5 bottom-0.5 rounded-[var(--radius-chip)] bg-[var(--bg-raised)] border border-[var(--border-strong)] opacity-0"
       />
       {options.map((opt, idx) => {
         const isSelected = idx === activeIndex;

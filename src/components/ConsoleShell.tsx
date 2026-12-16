@@ -18,19 +18,19 @@ interface ConsoleShellProps {
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard" },
   { href: "/events", label: "Inspector" },
-  { href: "/dead-letters", label: "Dead Letters" },
+  { href: "/dead-letters", label: "Dead letters" },
   { href: "/endpoints", label: "Endpoints" },
-  { href: "/test-sender", label: "Test Sender" },
+  { href: "/test-sender", label: "Test sender" },
 ];
 
 function getPageContext(pathname: string): string {
   if (pathname === "/") return "Dashboard";
-  if (pathname.startsWith("/events")) return "Event Inspector";
-  if (pathname.startsWith("/dead-letters")) return "Dead Letters";
+  if (pathname.startsWith("/events")) return "Event inspector";
+  if (pathname.startsWith("/dead-letters")) return "Dead letters";
   if (pathname === "/endpoints") return "Endpoints";
-  if (pathname.startsWith("/endpoints/")) return "Endpoint Settings";
-  if (pathname.startsWith("/test-sender")) return "Test Sender";
-  return "Console";
+  if (pathname.startsWith("/endpoints/")) return "Endpoint settings";
+  if (pathname.startsWith("/test-sender")) return "Test sender";
+  return "FlowRelay";
 }
 
 export function ConsoleShell({
@@ -75,7 +75,7 @@ export function ConsoleShell({
             </Link>
           </div>
 
-          <nav aria-label="Primary console navigation" className="relative py-3 px-2">
+          <nav aria-label="Primary navigation" className="relative py-3 px-2">
             {/* Vertical signal trace rail behind tick markers */}
             <div
               aria-hidden="true"
@@ -112,7 +112,7 @@ export function ConsoleShell({
                       {item.href === "/dead-letters" && deadLetterCount > 0 && (
                         <span
                           aria-label={`${deadLetterCount} dead letters`}
-                          className="font-mono text-[11px] font-semibold tabular-nums text-[var(--status-failed)] shrink-0"
+                          className="text-[11px] font-semibold tabular-nums text-[var(--status-failed)] shrink-0"
                         >
                           {deadLetterCount}
                         </span>
@@ -136,16 +136,16 @@ export function ConsoleShell({
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
               {isDemo ? (
-                <span className="px-1.5 py-0.5 text-[11px] font-medium bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)]">
+                <span className="text-[12px] text-[var(--text-muted)]">
                   Fictional demo
                 </span>
               ) : null}
-              <span className="px-1.5 py-0.5 text-[11px] font-mono bg-[var(--bg-inset)] text-[var(--text-secondary)] border border-[var(--border-hairline)] rounded-[var(--radius-chip)]">
-                {role}
+              <span className="text-[12px] text-[var(--text-muted)]">
+                {isDemo ? "· " : ""}{role.charAt(0) + role.slice(1).toLowerCase()}
               </span>
             </div>
             <div
-              className="text-[11px] font-mono text-[var(--text-muted)] truncate"
+              className="text-[12px] text-[var(--text-muted)] truncate"
               title={userEmail}
             >
               {userEmail}
@@ -175,7 +175,7 @@ export function ConsoleShell({
           </Link>
           <div className="flex items-center gap-2 min-w-0">
             {isDemo && (
-              <span className="hidden sm:inline-flex px-1.5 py-0.5 text-[11px] font-medium bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border border-[var(--status-retrying-border)] rounded-[var(--radius-chip)] shrink-0">
+              <span className="hidden sm:inline-flex text-[12px] text-[var(--text-muted)] shrink-0">
                 Fictional demo
               </span>
             )}
@@ -190,7 +190,7 @@ export function ConsoleShell({
           </div>
         </div>
         <nav
-          aria-label="Mobile console navigation"
+          aria-label="Mobile navigation"
           className="border-t border-[var(--border-hairline)] px-3 flex items-center gap-3 overflow-x-auto"
         >
           {NAV_ITEMS.map((item) => {
@@ -211,7 +211,7 @@ export function ConsoleShell({
               >
                 <span>{item.label}</span>
                 {item.href === "/dead-letters" && deadLetterCount > 0 && (
-                  <span className="font-mono text-[11px] font-semibold tabular-nums text-[var(--status-failed)]">
+                  <span className="text-[11px] font-semibold tabular-nums text-[var(--status-failed)]">
                     {deadLetterCount}
                   </span>
                 )}
@@ -226,7 +226,7 @@ export function ConsoleShell({
         <div className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
           <div className="max-w-[1240px] w-full px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-[12px]">
-              <span className="text-[var(--text-muted)]">Console</span>
+              <span className="text-[var(--text-muted)]">FlowRelay</span>
               <span className="text-[var(--border-strong)]">/</span>
               <span className="font-semibold text-[var(--text-primary)]">
                 {pageContext}
@@ -234,12 +234,12 @@ export function ConsoleShell({
             </div>
 
             {allowLocalDestinations && (
-              <div className="bg-[var(--bg-inset)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] px-2.5 py-1 text-[11px] text-[var(--text-muted)] flex flex-wrap items-center gap-2">
+              <div className="text-[12px] text-[var(--text-muted)] flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span>
-                  Local dev mode: loopback receivers allowed; private LAN and metadata IPs stay blocked.
+                  Local dev mode. Loopback receivers are allowed, private LAN and metadata IPs stay blocked.
                 </span>
                 {isDemo && (
-                  <span className="font-mono text-[var(--text-secondary)]">
+                  <span className="text-[var(--text-secondary)]">
                     Northfield Millwork (fictional)
                   </span>
                 )}

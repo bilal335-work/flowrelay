@@ -31,13 +31,13 @@ export function Logo({ size = 18, className }: LogoProps) {
       <rect x="16.5" y="16" width="4" height="4" rx="0.5" fill="#E9ECF2" />
       <path
         d="M10.5 6H19.25"
-        stroke="#FF5A36"
+        stroke="#E4572E"
         strokeWidth="2.4"
         strokeLinecap="square"
       />
       <path
         d="M16 2.75L19.75 6L16 9.25"
-        stroke="#FF5A36"
+        stroke="#E4572E"
         strokeWidth="2.4"
         strokeLinecap="square"
         strokeLinejoin="miter"

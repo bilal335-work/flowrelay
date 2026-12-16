@@ -76,7 +76,7 @@ export function Switch({
           disabled ? "cursor-not-allowed" : "cursor-pointer"
         } ${
           checked
-            ? "bg-[var(--accent-tint)] border-[var(--accent-border)]"
+            ? "bg-[var(--bg-raised)] border-[var(--border-strong)]"
             : "bg-[var(--bg-inset)] border-[var(--border-strong)]"
         }`}
       >
@@ -85,7 +85,7 @@ export function Switch({
           aria-hidden="true"
           className={`block h-3 w-3 rounded-full transition-colors duration-200 ${
             checked
-              ? "bg-[var(--accent)] translate-x-[14px]"
+              ? "bg-[var(--primary-bg)] translate-x-[14px]"
               : "bg-[var(--text-muted)] translate-x-0"
           }`}
         />
