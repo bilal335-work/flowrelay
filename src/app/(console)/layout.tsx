@@ -1,19 +1,25 @@
 import { redirect } from "next/navigation";
+import { ReactNode } from "react";
 import { ConsoleShell } from "@/components/ConsoleShell";
-import { TestSenderClient } from "@/components/TestSenderClient";
 import { getSession } from "@/lib/auth";
-import { getWorkspaceDashboardData } from "@/lib/console-data";
+import { getWorkspaceDeadLetterCount } from "@/lib/console-data";
 import { isLocalDestinationsAllowed } from "@/lib/ssrf";
 
 export const dynamic = "force-dynamic";
 
-export default async function TestSenderPage() {
+export default async function ConsoleLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   const session = await getSession();
   if (!session) {
-    redirect("/");
+    redirect("/login");
   }
 
-  const { stats, endpoints } = await getWorkspaceDashboardData(session.workspace.id);
+  const deadLetterCount = await getWorkspaceDeadLetterCount(
+    session.workspace.id
+  );
 
   return (
     <ConsoleShell
@@ -21,10 +27,10 @@ export default async function TestSenderPage() {
       isDemo={session.workspace.isDemo}
       userEmail={session.user.email}
       role={session.role}
-      deadLetterCount={stats.deadLetterCount}
+      deadLetterCount={deadLetterCount}
       allowLocalDestinations={isLocalDestinationsAllowed()}
     >
-      <TestSenderClient endpoints={endpoints} />
+      {children}
     </ConsoleShell>
   );
 }

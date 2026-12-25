@@ -22,6 +22,28 @@ export async function ensureDemoWorkspaceSeeded() {
   });
 
   if (existingWorkspace) {
+    if (process.env.APP_BASE_URL) {
+      const configuredBase = getLocalAppBaseUrl();
+      const simDests = await prisma.destination.findMany({
+        where: {
+          isSimulated: true,
+          endpoint: { workspaceId: existingWorkspace.id },
+        },
+        select: { id: true, url: true },
+      });
+      for (const dest of simDests) {
+        const idx = dest.url.indexOf("/api/demo/receivers/");
+        if (idx !== -1) {
+          const desiredUrl = `${configuredBase}${dest.url.slice(idx)}`;
+          if (desiredUrl !== dest.url) {
+            await prisma.destination.update({
+              where: { id: dest.id },
+              data: { url: desiredUrl },
+            });
+          }
+        }
+      }
+    }
     const membership = await prisma.workspaceMember.findFirst({
       where: { workspaceId: existingWorkspace.id, role: "OWNER" },
       include: { user: true },

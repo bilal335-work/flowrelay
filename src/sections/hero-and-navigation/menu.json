@@ -1,0 +1,355 @@
+[
+  {
+    "key": "product",
+    "groups": [
+      "Ingestion",
+      "Routing",
+      "Delivery",
+      "Security",
+      "Built-in live demo"
+    ],
+    "links": [
+      {
+        "title": "Inbound endpoints",
+        "url": "#ingest",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-0.webp"
+      },
+      {
+        "title": "HMAC-SHA256 verify",
+        "url": "#ingest",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-1.avif"
+      },
+      {
+        "title": "Idempotency keys",
+        "url": "#ingest",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-2.png"
+      },
+      {
+        "title": "SQLite WAL storage",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-3.avif"
+      },
+      {
+        "title": "Filter rules",
+        "url": "#routing",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-4.avif"
+      },
+      {
+        "title": "Field mapping",
+        "url": "#routing",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-5.avif"
+      },
+      {
+        "title": "Custom headers",
+        "url": "#routing",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-6.png"
+      },
+      {
+        "title": "Merge vs mapped-only",
+        "url": "#routing",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-7.png"
+      },
+      {
+        "title": "Exponential backoff",
+        "url": "#delivery",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-8.png"
+      },
+      {
+        "title": "Dead letter queue",
+        "url": "#recovery",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-9.png"
+      },
+      {
+        "title": "Manual replay",
+        "url": "#recovery",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-10.png"
+      },
+      {
+        "title": "SSRF DNS guard",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-11.png"
+      },
+      {
+        "title": "Redirect blocking",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-12.webp"
+      },
+      {
+        "title": "64 KB response cap",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-13.png"
+      },
+      {
+        "url": "#demo",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-14.avif"
+      }
+    ],
+    "ad": {
+      "label": "Built-in demo workspace",
+      "title": "Try Northfield Millwork with three simulated receivers"
+    }
+  },
+  {
+    "key": "workflows",
+    "groups": [
+      "Order webhooks",
+      "Retry recovery",
+      "Payload transforms",
+      "Local testing",
+      "Live walkthrough"
+    ],
+    "links": [
+      {
+        "title": "Order Desk ingest",
+        "url": "#use-cases",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-15.avif"
+      },
+      {
+        "title": "Yard Tracker sync",
+        "url": "#use-cases",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-16.webp"
+      },
+      {
+        "title": "Draft quote filtering",
+        "url": "#use-cases",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-17.webp"
+      },
+      {
+        "title": "Duplicate key guard",
+        "url": "#ingest",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-18.avif"
+      },
+      {
+        "title": "503 automatic retry",
+        "url": "#delivery",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-19.avif"
+      },
+      {
+        "title": "502 dead-letter capture",
+        "url": "#recovery",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-20.avif"
+      },
+      {
+        "title": "One-click replay",
+        "url": "#recovery",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-21.webp"
+      },
+      {
+        "title": "Stale lock recovery",
+        "url": "#delivery",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-22.avif"
+      },
+      {
+        "title": "Dot-path extraction",
+        "url": "#routing",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-23.webp"
+      },
+      {
+        "title": "Outbound re-signing",
+        "url": "#routing",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-24.avif"
+      },
+      {
+        "title": "Header sanitization",
+        "url": "#ingest",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-25.avif"
+      },
+      {
+        "title": "Test sender presets",
+        "url": "/test-sender",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-26.avif"
+      },
+      {
+        "title": "Ledger simulator",
+        "url": "#demo",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-27.webp"
+      },
+      {
+        "title": "Shop Floor simulator",
+        "url": "#demo",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-28.avif"
+      },
+      {
+        "title": "Legacy ERP simulator",
+        "url": "#demo",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-29.avif"
+      },
+      {
+        "title": "Tampered HMAC test",
+        "url": "/test-sender",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-30.avif"
+      },
+      {
+        "url": "#stories"
+      }
+    ],
+    "ad": {
+      "label": "Console preview",
+      "title": "Walk through live events, retries, and dead-letter recovery"
+    }
+  },
+  {
+    "key": "console",
+    "groups": [
+      "Core views",
+      "Configuration",
+      "Testing tools",
+      "Workspace",
+      "Northfield Millwork"
+    ],
+    "links": [
+      {
+        "title": "Dashboard",
+        "url": "/dashboard",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-31.webp"
+      },
+      {
+        "title": "Event inspector",
+        "url": "/events",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-32.avif"
+      },
+      {
+        "title": "Dead letters",
+        "url": "/dead-letters",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-33.avif"
+      },
+      {
+        "title": "24-hour traffic strip",
+        "url": "/dashboard",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-34.avif"
+      },
+      {
+        "title": "Attempt audit log",
+        "url": "/events",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-35.avif"
+      },
+      {
+        "title": "Endpoints",
+        "url": "/endpoints",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-36.webp"
+      },
+      {
+        "title": "Rotate signing secret",
+        "url": "/endpoints",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-37.webp"
+      },
+      {
+        "title": "Filter rule builder",
+        "url": "/endpoints",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-38.avif"
+      },
+      {
+        "title": "Field map editor",
+        "url": "/endpoints",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-39.webp"
+      },
+      {
+        "title": "Timeout & max retries",
+        "url": "/endpoints",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-40.webp"
+      },
+      {
+        "title": "Test sender",
+        "url": "/test-sender",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-41.avif"
+      },
+      {
+        "title": "Payload playground",
+        "url": "#playground",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-42.avif"
+      },
+      {
+        "title": "Sign in",
+        "url": "/login",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-43.avif"
+      },
+      {
+        "title": "Create workspace",
+        "url": "/login",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-44.webp"
+      },
+      {
+        "title": "Demo login",
+        "url": "#demo",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-45.webp"
+      },
+      {
+        "title": "Owner membership",
+        "url": "/login",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-46.avif"
+      },
+      {
+        "url": "/test-sender",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-47.avif"
+      }
+    ],
+    "ad": {
+      "label": "Test sender",
+      "title": "Fire sample webhooks and watch retries happen live"
+    }
+  },
+  {
+    "key": "architecture",
+    "groups": [
+      "INTERNALS",
+      "SECURITY",
+      "SCOPE",
+      "Single-node stack"
+    ],
+    "links": [
+      {
+        "title": "In-process worker",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-48.png"
+      },
+      {
+        "title": "Standalone CLI worker",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-49.png"
+      },
+      {
+        "title": "Prisma + SQLite WAL",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-50.png"
+      },
+      {
+        "title": "scrypt + HttpOnly auth",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-51.avif"
+      },
+      {
+        "title": "SSRF IP range checks",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-52.png"
+      },
+      {
+        "title": "Vitest unit suite",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-53.png"
+      },
+      {
+        "title": "Next.js App Router",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-54.png"
+      },
+      {
+        "title": "Honest limitations",
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-55.png"
+      },
+      {
+        "title": "MIT open source",
+        "url": "#footer",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-56.png"
+      },
+      {
+        "url": "#resources",
+        "img": "https://assets.21st.dev/42nd/studio/99e4bb6b8c22e93759e3ab563cc77e964d6cda7a652a6923bbc831aa33293621/assets/menu-57.avif"
+      }
+    ],
+    "ad": {
+      "label": "Single-node scope",
+      "title": "SQLite WAL + in-process worker — zero Redis or Docker required"
+    }
+  }
+]

@@ -1,0 +1,256 @@
+/* Base isolation and Tailwind Preflight reset restoration for captured Clay design */
+/* Roobert @font-face is loaded once in src/app/globals.css */
+.clay-landing-root {
+  color-scheme: light;
+  background: #fff;
+  color: #000;
+  font-family: Roobert, Arial, sans-serif;
+  font-size: 16px;
+  line-height: normal;
+  min-height: 100vh;
+}
+
+.clay-landing-root,
+.clay-landing-root * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.clay-landing-root > div {
+  isolation: isolate;
+  position: relative;
+}
+
+/* Keep fixed overlays (search dialog, mega menus, hover badge) above sibling sections */
+.hero-and-navigation-root {
+  z-index: 30;
+}
+
+.customer-proof-root {
+  z-index: 20;
+}
+
+/* Restore browser defaults stripped by Tailwind Preflight with zero specificity */
+:where(.clay-landing-root) :where(ol, ul, menu) {
+  list-style: revert;
+  margin: revert;
+  padding: revert;
+}
+
+:where(.clay-landing-root) :where(h1, h2, h3, h4, h5, h6) {
+  font-size: revert;
+  font-weight: revert;
+  margin: revert;
+}
+
+:where(.clay-landing-root) :where(p, figure, blockquote, pre) {
+  margin: revert;
+}
+
+:where(.clay-landing-root) :where(img, svg, video, canvas, audio, iframe, embed, object) {
+  display: revert;
+  vertical-align: revert;
+  max-width: revert;
+  height: revert;
+}
+
+:where(.clay-landing-root) :where(button, input, select, optgroup, textarea) {
+  margin: revert;
+  padding: revert;
+  border: revert;
+  background-color: revert;
+  border-radius: revert;
+  font: revert;
+  color: revert;
+  letter-spacing: revert;
+}
+
+/* Brand wordmark sizing for FlowRelay logo inside hero nav and footer */
+.hero-and-navigation-root .brand {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  color: #141413;
+}
+
+.hero-and-navigation-root .hero-buttons .cta,
+.hero-and-navigation-root .hero-buttons .cta:first-child,
+.hero-and-navigation-root .hero-buttons .cta.demo {
+  width: auto;
+  padding: 0 20px;
+}
+
+.hero-and-navigation-root .arrow i {
+  left: 0;
+  top: 0;
+}
+
+.footer-root .footer_brand {
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  color: #141413;
+}
+
+.footer-root .group-project {
+  grid-column: 5;
+}
+
+@media (max-width: 991px) {
+  .footer-root .group-project {
+    grid-column: auto;
+  }
+}
+
+/* Match CTA <button> elements identically to <a> styles */
+.data-marketplace-root button.button,
+.business-agents-root button.button,
+.play-activation-root button.button,
+.footer-root button.btn {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.visual-orchestration-root .actions button.trial {
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.16px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  white-space: nowrap;
+  background: olive;
+  color: white;
+  cursor: pointer;
+}
+
+.rep-productivity-root button.trial-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Clean FlowRelay badge typography inside customer-proof marquee cards */
+.customer-proof-root .fr-card-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: #141413;
+  white-space: nowrap;
+}
+
+.customer-proof-root .fr-card-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+/* FlowRelay screenshots inside use-cases showcase artwork frame (safe with translateY animation) */
+.gtm-engineering-use-cases-root .art.fr-shot {
+  top: 24px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: 88%;
+  max-width: 1020px;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.22);
+}
+
+@media (max-width: 767px) {
+  .gtm-engineering-use-cases-root .mobile-art.fr-shot-mobile {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top left;
+  }
+}
+
+/* 60fps GPU & compositor optimizations (zero visual design change) */
+.gtm-engineering-use-cases-root,
+.build-prompt-root,
+.data-marketplace-root,
+.business-agents-root,
+.visual-orchestration-root,
+.play-activation-root,
+.rep-productivity-root,
+.customer-stories-root,
+.gtm-learning-and-resources-root,
+.footer-root {
+  contain: layout paint;
+}
+
+.clay-landing-root video {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Match hero grass seam in customer-proof without decoding a duplicate 1072px video */
+.customer-proof-root .backdrop-img {
+  position: absolute;
+  top: -844px;
+  left: 0;
+  width: 100%;
+  height: 1072px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.customer-proof-root .wall,
+.customer-proof-root .tile-set {
+  contain: layout style paint;
+}
+
+/* Avoid expensive triple-stacked mix-blend-mode GPU readbacks on scroll */
+.gtm-engineering-use-cases-root .color-panel {
+  contain: strict;
+}
+.gtm-engineering-use-cases-root .finger {
+  mix-blend-mode: normal;
+  opacity: 0.22;
+}
+.gtm-engineering-use-cases-root .finger.under {
+  display: none;
+}
+.gtm-engineering-use-cases-root .noise {
+  mix-blend-mode: normal;
+  opacity: 0.14;
+}
+
+/* Lower 50px Gaussian backdrop blur to fast GPU-friendly 12px blur */
+.customer-stories-root .poster-play,
+.customer-stories-root .glass,
+.customer-stories-root .timeline {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Contain animated icon rows so they never trigger outer reflows */
+.data-marketplace-root .logos,
+.business-agents-root .logos,
+.visual-orchestration-root .logos,
+.play-activation-root .logos,
+.rep-productivity-root .company-logos {
+  contain: layout style;
+}

@@ -88,6 +88,7 @@ export function EndpointSettingsClient({
   const [filterRules, setFilterRules] = useState<FilterRule[]>([]);
   const [fieldMappings, setFieldMappings] = useState<FieldMapping[]>([]);
   const [headersError, setHeadersError] = useState<string | null>(null);
+  const [destError, setDestError] = useState<string | null>(null);
   const [addingDest, setAddingDest] = useState(false);
 
   async function copyValue(label: string, value: string) {
@@ -159,6 +160,7 @@ export function EndpointSettingsClient({
     e.preventDefault();
     setNotice(null);
     setHeadersError(null);
+    setDestError(null);
 
     const parsedHeaders = parseHeadersInput(destHeadersJson);
     if (parsedHeaders === null) {
@@ -191,7 +193,9 @@ export function EndpointSettingsClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setNotice({ type: "err", text: data.error || "Could not add destination." });
+        const errMsg = data.error || "Could not add destination.";
+        setDestError(errMsg);
+        setNotice({ type: "err", text: errMsg });
         return;
       }
 
@@ -205,7 +209,9 @@ export function EndpointSettingsClient({
       setFieldMappings([]);
       setNotice({ type: "ok", text: "Destination added." });
     } catch {
-      setNotice({ type: "err", text: "Network error while adding destination." });
+      const errMsg = "Network error while adding destination.";
+      setDestError(errMsg);
+      setNotice({ type: "err", text: errMsg });
     } finally {
       setAddingDest(false);
     }
@@ -239,221 +245,288 @@ export function EndpointSettingsClient({
   }
 
   const maskedSecret = `${endpoint.signingSecret.slice(0, 10)}************************${endpoint.signingSecret.slice(-4)}`;
+  const activeDestCount = endpoint.destinations.filter((d) => d.active).length;
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <Link href="/endpoints" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline">
-              Endpoints
+      {/* Zentra Header */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-2 min-w-0">
+          <div className="flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
+            <Link
+              href="/endpoints"
+              className="h-7 px-3 rounded-full bg-white border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-1.5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+            >
+              <span>←</span>
+              <span>Endpoints</span>
             </Link>
             <span>/</span>
-            <span className="font-mono">{endpoint.slug}</span>
+            <span className="font-mono text-[var(--text-secondary)] truncate">{endpoint.slug}</span>
           </div>
-          <div className="mt-1 flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-              {endpoint.name} settings
+
+          <div className="flex items-center gap-3 flex-wrap">
+            <h1 className="text-[32px] sm:text-[36px] font-medium leading-none tracking-[-0.03em] text-[var(--text-primary)]">
+              {endpoint.name}
             </h1>
             <StatusBadge status={endpoint.active ? "ACTIVE" : "PAUSED"} />
+            <span className="h-7 px-3 rounded-full bg-white border border-[var(--border-hairline)] shadow-[0_1px_2px_rgba(15,23,42,0.03)] inline-flex items-center text-[12px] font-mono tabular-nums text-[var(--text-secondary)]">
+              {activeDestCount}/{endpoint.destinations.length} active routes
+            </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={() => void copyValue("header-url", `/api/ingest/${endpoint.slug}`)}
+            className="h-9 px-3.5 rounded-full bg-white border border-[var(--border-hairline)] hover:border-[var(--border-strong)] shadow-[0_1px_2px_rgba(15,23,42,0.03)] inline-flex items-center gap-2 text-[12px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+          >
+            <span>POST /api/ingest/{endpoint.slug}</span>
+            <span className="text-[11px] font-sans font-semibold text-[#2563eb]">
+              {copiedText === "header-url" ? "Copied" : "Copy"}
+            </span>
+          </button>
+
           <Link
             href="/test-sender"
-            className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)]"
+            className="h-9 px-4 rounded-full bg-[#141518] hover:bg-[#27292f] text-white text-[12.5px] font-medium inline-flex items-center gap-1.5 shadow-[0_2px_8px_rgba(20,21,24,0.16)]"
           >
-            Test this endpoint
+            <span>Test this endpoint</span>
+            <span>→</span>
           </Link>
         </div>
       </div>
 
       {notice && (
         <div
-          className={`px-3.5 py-2.5 text-xs rounded-[var(--radius-control)] bg-[var(--bg-inset)] ${
+          role={notice.type === "err" ? "alert" : "status"}
+          className={`px-4 py-3 text-[13px] font-medium rounded-[16px] border ${
             notice.type === "ok"
-              ? "text-[var(--status-delivered)]"
-              : "text-[var(--status-failed)]"
+              ? "bg-[#ecfdf3] border-[#bbf7d0] text-[#15803d]"
+              : "bg-[#fff1f2] border-[#fecdd3] text-[#e11d48]"
           }`}
         >
           {notice.text}
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <section className="lg:col-span-5 space-y-4">
-          <div className="border-t border-[var(--border-hairline)] pt-5 space-y-3">
-            <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-              Ingest URL and signing secret
-            </h2>
-
-            <div>
-              <div className="text-[12px] text-[var(--text-muted)] mb-1">
-                Inbound POST path
-              </div>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] truncate">
-                  /api/ingest/{endpoint.slug}
-                </code>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void copyValue("url", `/api/ingest/${endpoint.slug}`)
-                  }
-                  className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer shrink-0"
-                >
-                  {copiedText === "url" ? "Copied" : "Copy"}
-                </button>
-              </div>
+      {/* Main 12-Column Fluid Bento */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Column: Signing Secret + Endpoint Behaviour */}
+        <section className="lg:col-span-5 space-y-5">
+          {/* Card 1: Ingest URL & Signing Secret */}
+          <div className="fr-card overflow-hidden">
+            <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+              <h2 className="text-[15.5px] font-medium text-[var(--text-primary)]">
+                Ingest URL &amp; signing secret
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#eff6ff] text-[#2563eb]">
+                HMAC-SHA256
+              </span>
             </div>
 
-            <div>
-              <div className="text-[12px] text-[var(--text-muted)] mb-1">
-                HMAC-SHA256 signing secret
+            <div className="p-6 space-y-5">
+              <div className="space-y-1.5">
+                <div className="text-[12px] font-medium text-[var(--text-secondary)]">
+                  Inbound POST path
+                </div>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 min-w-0 px-3.5 py-2.5 text-[12.5px] font-mono bg-[#f6f7f9] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[14px] truncate">
+                    /api/ingest/{endpoint.slug}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => void copyValue("url", `/api/ingest/${endpoint.slug}`)}
+                    className="h-10 px-4 rounded-full bg-white border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[12.5px] font-medium text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.03)] cursor-pointer shrink-0"
+                  >
+                    {copiedText === "url" ? "Copied" : "Copy"}
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] truncate">
-                  {revealSecret ? endpoint.signingSecret : maskedSecret}
-                </code>
-                <button
-                  type="button"
-                  onClick={() => setRevealSecret((v) => !v)}
-                  className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer shrink-0"
-                >
-                  {revealSecret ? "Hide" : "Reveal"}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => void copyValue("secret", endpoint.signingSecret)}
-                  className="px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer shrink-0"
-                >
-                  {copiedText === "secret" ? "Copied" : "Copy"}
-                </button>
-              </div>
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
-                <span className="font-mono break-all">Header: X-FlowRelay-Signature: t=...,v1=...</span>
-                <HoldToConfirmButton
-                  label="Rotate secret"
-                  armedLabel="Press again to rotate"
-                  onConfirm={handleRotateSecret}
-                  ariaLabel="Rotate signing secret"
-                  className="px-1.5 py-0.5 text-[11px] text-[var(--status-failed)] hover:underline rounded-[var(--radius-control)] cursor-pointer shrink-0"
-                />
+
+              <div
+                className="rounded-[18px] border border-[#dbeafe] p-4 space-y-3"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(219, 234, 254, 0.34) 0%, rgba(239, 246, 255, 0.72) 100%)",
+                }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12px] font-semibold text-[#1e3a8a]">
+                    Signing secret
+                  </span>
+                  <HoldToConfirmButton
+                    label="Rotate secret"
+                    armedLabel="Press again to rotate"
+                    onConfirm={handleRotateSecret}
+                    ariaLabel="Rotate signing secret"
+                    className="px-2.5 py-1 rounded-full text-[11.5px] font-medium text-[#e11d48] bg-white/80 hover:bg-[#fff1f2] border border-[#fecdd3] cursor-pointer shrink-0"
+                  />
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 min-w-0 px-3 py-2 text-[12px] font-mono bg-white text-[var(--text-primary)] border border-[#dbeafe] rounded-[12px] truncate shadow-[0_1px_2px_rgba(37,99,235,0.05)]">
+                    {revealSecret ? endpoint.signingSecret : maskedSecret}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => setRevealSecret((v) => !v)}
+                    className="h-9 px-3 rounded-full bg-white border border-[#dbeafe] hover:border-[#93c5fd] text-[12px] font-medium text-[#1e3a8a] cursor-pointer shrink-0"
+                  >
+                    {revealSecret ? "Hide" : "Reveal"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void copyValue("secret", endpoint.signingSecret)}
+                    className="h-9 px-3 rounded-full bg-[#141518] hover:bg-[#27292f] text-white text-[12px] font-medium cursor-pointer shrink-0"
+                  >
+                    {copiedText === "secret" ? "Copied" : "Copy"}
+                  </button>
+                </div>
+
+                <div className="text-[11.5px] font-mono text-[#3b5582] break-all">
+                  Header: X-FlowRelay-Signature: t=...,v1=...
+                </div>
               </div>
             </div>
           </div>
 
-          <form
-            onSubmit={handleSaveEndpoint}
-            className="border-t border-[var(--border-hairline)] pt-5 space-y-3"
-          >
-            <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-              Endpoint behaviour
-            </h2>
-
-            <div>
-              <label htmlFor="endpoint-settings-name" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-                Name
-              </label>
-              <input
-                id="endpoint-settings-name"
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-              />
+          {/* Card 2: Endpoint Behaviour */}
+          <form onSubmit={handleSaveEndpoint} className="fr-card overflow-hidden">
+            <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between">
+              <h2 className="text-[15.5px] font-medium text-[var(--text-primary)]">
+                Endpoint behaviour
+              </h2>
+              <span className="text-[12px] text-[var(--text-muted)]">
+                Ingest rules
+              </span>
             </div>
 
-            <div>
-              <label htmlFor="endpoint-settings-description" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-                Description
-              </label>
-              <textarea
-                id="endpoint-settings-description"
-                rows={2}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-              />
-            </div>
+            <div className="p-6 space-y-4">
+              <div>
+                <label
+                  htmlFor="endpoint-settings-name"
+                  className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5"
+                >
+                  Name
+                </label>
+                <input
+                  id="endpoint-settings-name"
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-[13.5px] bg-[#f6f7f9] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[14px]"
+                />
+              </div>
 
-            <Switch
-              checked={active}
-              onChange={setActive}
-              className="w-full"
-              label={
-                <span className="text-xs text-[var(--text-primary)]">
-                  Endpoint active (accepts inbound webhooks)
-                </span>
-              }
-            />
+              <div>
+                <label
+                  htmlFor="endpoint-settings-description"
+                  className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5"
+                >
+                  Description
+                </label>
+                <textarea
+                  id="endpoint-settings-description"
+                  rows={2}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Describe which upstream service posts to this endpoint"
+                  className="w-full px-3.5 py-2.5 text-[13.5px] bg-[#f6f7f9] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[14px]"
+                />
+              </div>
 
-            <Switch
-              checked={requireSignature}
-              onChange={setRequireSignature}
-              className="w-full"
-              label={
-                <span className="text-xs text-[var(--text-primary)]">
-                  Require valid HMAC signature (reject unsigned with 401)
-                </span>
-              }
-            />
+              <div className="space-y-2.5 pt-1">
+                <div className="px-4 py-3 rounded-[14px] bg-[#f8f9fb] border border-[var(--border-hairline)]/90">
+                  <Switch
+                    checked={active}
+                    onChange={setActive}
+                    className="w-full"
+                    label={
+                      <span className="text-[13px] text-[var(--text-primary)]">
+                        Endpoint active (accepts inbound webhooks)
+                      </span>
+                    }
+                  />
+                </div>
 
-            <div className="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)]">
-              <HoldToConfirmButton
-                label="Delete endpoint"
-                armedLabel="Press again to delete"
-                onConfirm={handleDeleteEndpoint}
-                ariaLabel={`Delete endpoint ${endpoint.name}`}
-                className="px-3 py-1.5 text-xs text-[var(--status-failed)] border border-[var(--border-hairline)] hover:border-[var(--status-failed)] rounded-[var(--radius-control)] cursor-pointer"
-              />
-              <button
-                type="submit"
-                disabled={savingEndpoint}
-                className="px-3.5 py-1.5 text-xs font-semibold bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
-              >
-                {savingEndpoint ? "Saving..." : "Save settings"}
-              </button>
+                <div className="px-4 py-3 rounded-[14px] bg-[#f8f9fb] border border-[var(--border-hairline)]/90">
+                  <Switch
+                    checked={requireSignature}
+                    onChange={setRequireSignature}
+                    className="w-full"
+                    label={
+                      <span className="text-[13px] text-[var(--text-primary)]">
+                        Require valid HMAC signature (reject unsigned with 401)
+                      </span>
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="pt-4 mt-1 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)]">
+                <HoldToConfirmButton
+                  label="Delete endpoint"
+                  armedLabel="Press again to delete"
+                  onConfirm={handleDeleteEndpoint}
+                  ariaLabel={`Delete endpoint ${endpoint.name}`}
+                  className="h-9 px-4 rounded-full text-[12.5px] font-medium text-[#e11d48] bg-[#fff1f2] hover:bg-[#ffe4e6] border border-[#fecdd3] cursor-pointer"
+                />
+                <button
+                  type="submit"
+                  disabled={savingEndpoint}
+                  className="h-9 px-5 rounded-full text-[13px] font-medium bg-[#141518] hover:bg-[#27292f] text-white shadow-[0_2px_8px_rgba(20,21,24,0.16)] cursor-pointer disabled:opacity-50"
+                >
+                  {savingEndpoint ? "Saving..." : "Save settings →"}
+                </button>
+              </div>
             </div>
           </form>
         </section>
 
-        <section className="lg:col-span-7 space-y-4">
-          <div className="border-t border-[var(--border-hairline)]">
-            <div className="py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
-              <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
-                Destinations and routing rules ({endpoint.destinations.length})
+        {/* Right Column: Destinations & Add Destination */}
+        <section className="lg:col-span-7 space-y-5">
+          {/* Card 3: Destinations & Routing Rules */}
+          <div className="fr-card overflow-hidden">
+            <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+              <h2 className="text-[15.5px] font-medium text-[var(--text-primary)]">
+                Destinations &amp; routing rules
               </h2>
+              <span className="px-2.5 py-0.5 rounded-full text-[11.5px] font-mono tabular-nums bg-[#f4f5f7] text-[var(--text-secondary)]">
+                {endpoint.destinations.length} configured
+              </span>
             </div>
 
             {endpoint.destinations.length === 0 ? (
-              <div className="p-4 text-xs text-[var(--text-secondary)]">
+              <div className="p-8 text-[14px] text-[var(--text-secondary)]">
                 No destinations configured yet. Add one below to forward incoming events.
               </div>
             ) : (
-              <div className="divide-y divide-[var(--border-hairline)]">
+              <div className="p-4 space-y-3">
                 {endpoint.destinations.map((dest) => {
                   const headers = parseCustomHeaders(dest.customHeadersJson);
                   const rules = parseFilterRules(dest.filterRulesJson);
                   const mappings = parseFieldMappings(dest.fieldMapJson);
                   return (
-                    <div key={dest.id} className="py-4 space-y-2.5">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="min-w-0">
+                    <div
+                      key={dest.id}
+                      className="p-5 rounded-[18px] bg-[#f8f9fb] border border-[var(--border-hairline)]/90 space-y-3.5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0 space-y-1.5 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-semibold text-[var(--text-primary)]">
+                            <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--text-primary)]">
                               {dest.name}
                             </span>
                             <StatusBadge status={dest.active ? "ACTIVE" : "PAUSED"} />
                             {dest.isSimulated && !dest.name.includes("Local Simulation") && (
-                              <span className="text-[12px] text-[var(--text-muted)]">
+                              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#eff6ff] text-[#2563eb]">
                                 Local simulation
                               </span>
                             )}
                           </div>
-                          <div className="mt-1.5 flex items-center gap-2 text-[11px] font-mono text-[var(--text-secondary)]">
+                          <div className="inline-flex items-center px-2.5 py-1 rounded-[10px] bg-white border border-[var(--border-hairline)] text-[11.5px] font-mono text-[var(--text-secondary)] max-w-full">
                             <span className="break-all">POST {dest.url}</span>
                           </div>
                         </div>
@@ -464,7 +537,7 @@ export function EndpointSettingsClient({
                             onChange={() => void handleToggleDestination(dest)}
                             ariaLabel={`${dest.name} active`}
                             label={
-                              <span className="text-[12px] text-[var(--text-secondary)]">
+                              <span className="text-[12px] font-medium text-[var(--text-secondary)]">
                                 {dest.active ? "Active" : "Paused"}
                               </span>
                             }
@@ -474,21 +547,26 @@ export function EndpointSettingsClient({
                             armedLabel="Confirm remove"
                             onConfirm={() => void handleDeleteDestination(dest.id)}
                             ariaLabel={`Remove destination ${dest.name}`}
-                            className="px-2.5 py-1 text-[11px] text-[var(--status-failed)] border border-[var(--border-hairline)] hover:border-[var(--status-failed)] rounded-[var(--radius-control)] cursor-pointer"
+                            className="h-8 px-3 rounded-full text-[11.5px] font-medium text-[#e11d48] bg-white hover:bg-[#fff1f2] border border-[#fecdd3] cursor-pointer"
                           />
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[12px] border-y border-[var(--border-hairline)] py-2.5">
-                        <div>
-                          <div className="text-[12px] text-[var(--text-muted)]">Retry and timeout</div>
-                          <div className="text-[var(--text-primary)] mt-0.5">
-                            max {dest.maxAttempts} attempts · {dest.timeoutMs}ms
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                        <div className="rounded-[12px] bg-white border border-[var(--border-hairline)]/80 px-3.5 py-2.5">
+                          <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                            Retry &amp; timeout
+                          </div>
+                          <div className="text-[12.5px] font-mono tabular-nums text-[var(--text-primary)] mt-1">
+                            max {dest.maxAttempts} · {dest.timeoutMs}ms
                           </div>
                         </div>
-                        <div>
-                          <div className="text-[12px] text-[var(--text-muted)]">Filter rules</div>
-                          <div className="text-[var(--text-primary)] mt-0.5 break-words">
+
+                        <div className="rounded-[12px] bg-white border border-[var(--border-hairline)]/80 px-3.5 py-2.5">
+                          <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                            Filter rules
+                          </div>
+                          <div className="text-[12.5px] text-[var(--text-primary)] mt-1 break-words">
                             {rules.length === 0
                               ? "Forward all events"
                               : rules
@@ -496,9 +574,12 @@ export function EndpointSettingsClient({
                                   .join(" AND ")}
                           </div>
                         </div>
-                        <div>
-                          <div className="text-[12px] text-[var(--text-muted)]">Field mapping ({dest.mapMode === "MERGE" ? "merge" : "mapped only"})</div>
-                          <div className="text-[var(--text-primary)] mt-0.5 break-words">
+
+                        <div className="rounded-[12px] bg-white border border-[var(--border-hairline)]/80 px-3.5 py-2.5">
+                          <div className="text-[11px] font-medium text-[var(--text-muted)]">
+                            Field mapping ({dest.mapMode === "MERGE" ? "merge" : "mapped only"})
+                          </div>
+                          <div className="text-[12.5px] text-[var(--text-primary)] mt-1 break-words">
                             {mappings.length === 0
                               ? "Pass-through payload"
                               : mappings
@@ -509,11 +590,18 @@ export function EndpointSettingsClient({
                       </div>
 
                       {Object.keys(headers).length > 0 && (
-                        <div className="text-[11px] font-mono text-[var(--text-secondary)] break-all">
-                          Added headers:{" "}
-                          {Object.entries(headers)
-                            .map(([k, v]) => `${k}: ${v}`)
-                            .join(" | ")}
+                        <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                          <span className="text-[11px] font-medium text-[var(--text-muted)] mr-1">
+                            Added headers:
+                          </span>
+                          {Object.entries(headers).map(([k, v]) => (
+                            <span
+                              key={k}
+                              className="px-2.5 py-0.5 rounded-full bg-white border border-[var(--border-hairline)] text-[11px] font-mono text-[var(--text-secondary)]"
+                            >
+                              {k}: {v}
+                            </span>
+                          ))}
                         </div>
                       )}
                     </div>
@@ -523,294 +611,343 @@ export function EndpointSettingsClient({
             )}
           </div>
 
-          <form
-            onSubmit={handleAddDestination}
-            className="border-t border-[var(--border-hairline)] pt-5 space-y-3.5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-[13px] font-semibold tracking-tight text-[var(--text-primary)]">
+          {/* Card 4: Add Destination */}
+          <form onSubmit={handleAddDestination} className="fr-card overflow-hidden">
+            <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[15.5px] font-medium text-[var(--text-primary)]">
                 Add destination
               </h2>
-              <span className="text-[11px] font-mono text-[var(--text-muted)]">
-                SSRF guard validates the URL and DNS before saving
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#ecfdf3] text-[#15803d] border border-[#bbf7d0]">
+                SSRF guard validates URL &amp; DNS before saving
               </span>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="dest-name" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-                  Destination name
-                </label>
-                <input
-                  id="dest-name"
-                  type="text"
-                  required
-                  value={destName}
-                  onChange={(e) => setDestName(e.target.value)}
-                  placeholder="Warehouse Sync"
-                  className="w-full px-2.5 py-1.5 text-xs bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-                />
-              </div>
-              <div>
-                <label htmlFor="dest-url" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-                  Target URL
-                </label>
-                <input
-                  id="dest-url"
-                  type="text"
-                  inputMode="url"
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  required
-                  value={destUrl}
-                  onChange={(e) => setDestUrl(e.target.value)}
-                  placeholder="hooks.partner.example/inbound"
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-                />
-                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  https:// is added if you leave it off.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div>
-                <label htmlFor="dest-max-attempts" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-                  Max attempts
-                </label>
-                <input
-                  id="dest-max-attempts"
-                  type="number"
-                  min={1}
-                  max={8}
-                  value={destMaxAttempts}
-                  onChange={(e) => setDestMaxAttempts(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-                />
-              </div>
-              <div>
-                <label htmlFor="dest-timeout-ms" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-                  Timeout (ms)
-                </label>
-                <input
-                  id="dest-timeout-ms"
-                  type="number"
-                  min={500}
-                  max={15000}
-                  step={500}
-                  value={destTimeoutMs}
-                  onChange={(e) => setDestTimeoutMs(Number(e.target.value))}
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-                />
-              </div>
-              <div>
-                <label htmlFor="dest-map-mode" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-                  Field map mode
-                </label>
-                <select
-                  id="dest-map-mode"
-                  value={destMapMode}
-                  onChange={(e) =>
-                    setDestMapMode(
-                      e.target.value === "MAPPED_ONLY" ? "MAPPED_ONLY" : "MERGE"
-                    )
-                  }
-                  className="w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-                >
-                  <option value="MERGE">Merge, original plus mapped</option>
-                  <option value="MAPPED_ONLY">MAPPED_ONLY (mapped keys only)</option>
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label htmlFor="dest-headers-json" className="block text-xs font-medium text-[var(--text-primary)] mb-1">
-                Custom outbound headers
-              </label>
-              <textarea
-                id="dest-headers-json"
-                rows={3}
-                value={destHeadersJson}
-                aria-invalid={Boolean(headersError)}
-                aria-describedby={headersError ? "dest-headers-error" : undefined}
-                onChange={(e) => {
-                  setDestHeadersJson(e.target.value);
-                  if (headersError) setHeadersError(null);
-                }}
-                className={`w-full px-2.5 py-1.5 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border rounded-[var(--radius-control)] ${
-                  headersError
-                    ? "border-[var(--status-failed)] "
-                    : "border-[var(--border-hairline)]"
-                }`}
-              />
-              {headersError ? (
-                <p
-                  id="dest-headers-error"
-                  role="alert"
-                  className="mt-1 text-xs text-[var(--status-failed)]"
-                >
-                  {headersError}
-                </p>
-              ) : (
-                <p className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  JSON object, or one Name: value per line.
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[var(--text-primary)]">
-                  Filter Rules (optional, all rules must match)
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFilterRules((prev) => [
-                      ...prev,
-                      { field: "", operator: "equals", value: "" },
-                    ])
-                  }
-                  className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer shrink-0"
-                >
-                  + Add filter rule
-                </button>
-              </div>
-              {filterRules.map((rule, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
+            <div className="p-6 space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                <div>
+                  <label
+                    htmlFor="dest-name"
+                    className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5"
+                  >
+                    Destination name
+                  </label>
                   <input
+                    id="dest-name"
                     type="text"
-                    placeholder="event"
-                    aria-label={`Filter rule ${idx + 1} field`}
-                    value={rule.field}
-                    onChange={(e) =>
-                      setFilterRules((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, field: e.target.value } : r))
-                      )
-                    }
-                    className="col-span-4 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
+                    required
+                    value={destName}
+                    onChange={(e) => setDestName(e.target.value)}
+                    placeholder="Warehouse Sync"
+                    className="w-full px-3.5 py-2.5 text-[13.5px] bg-[#f6f7f9] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[14px]"
                   />
+                </div>
+                <div>
+                  <label
+                    htmlFor="dest-url"
+                    className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5"
+                  >
+                    Target URL
+                  </label>
+                  <input
+                    id="dest-url"
+                    type="text"
+                    inputMode="url"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    required
+                    value={destUrl}
+                    onChange={(e) => setDestUrl(e.target.value)}
+                    placeholder="hooks.partner.example/inbound"
+                    className="w-full px-3.5 py-2.5 text-[13px] font-mono bg-[#f6f7f9] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[14px]"
+                  />
+                  <p className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">
+                    https:// is added if you leave it off.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                <div>
+                  <label
+                    htmlFor="dest-max-attempts"
+                    className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5"
+                  >
+                    Max attempts
+                  </label>
+                  <input
+                    id="dest-max-attempts"
+                    type="number"
+                    min={1}
+                    max={8}
+                    value={destMaxAttempts}
+                    onChange={(e) => setDestMaxAttempts(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 text-[13px] font-mono bg-[#f6f7f9] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[14px]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="dest-timeout-ms"
+                    className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5"
+                  >
+                    Timeout (ms)
+                  </label>
+                  <input
+                    id="dest-timeout-ms"
+                    type="number"
+                    min={500}
+                    max={15000}
+                    step={500}
+                    value={destTimeoutMs}
+                    onChange={(e) => setDestTimeoutMs(Number(e.target.value))}
+                    className="w-full px-3.5 py-2.5 text-[13px] font-mono bg-[#f6f7f9] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[14px]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="dest-map-mode"
+                    className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5"
+                  >
+                    Field map mode
+                  </label>
                   <select
-                    aria-label={`Filter rule ${idx + 1} operator`}
-                    value={rule.operator}
+                    id="dest-map-mode"
+                    value={destMapMode}
                     onChange={(e) =>
-                      setFilterRules((prev) =>
-                        prev.map((r, i) =>
-                          i === idx
-                            ? { ...r, operator: e.target.value as FilterOperator }
-                            : r
-                        )
+                      setDestMapMode(
+                        e.target.value === "MAPPED_ONLY" ? "MAPPED_ONLY" : "MERGE"
                       )
                     }
-                    className="col-span-3 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
+                    className="w-full px-3.5 py-2.5 text-[13px] font-mono bg-[#f6f7f9] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[14px]"
                   >
-                    <option value="equals">equals</option>
-                    <option value="not_equals">not_equals</option>
-                    <option value="contains">contains</option>
-                    <option value="exists">exists</option>
+                    <option value="MERGE">Merge, original plus mapped</option>
+                    <option value="MAPPED_ONLY">MAPPED_ONLY (mapped keys only)</option>
                   </select>
-                  <input
-                    type="text"
-                    placeholder={
-                      rule.operator === "exists" ? "not needed for exists" : "order.placed"
-                    }
-                    aria-label={`Filter rule ${idx + 1} value`}
-                    value={rule.value ?? ""}
-                    disabled={rule.operator === "exists"}
-                    onChange={(e) =>
-                      setFilterRules((prev) =>
-                        prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
-                      )
-                    }
-                    className="col-span-4 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] disabled:bg-[var(--bg-raised)] disabled:text-[var(--text-muted)]"
-                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="dest-headers-json"
+                  className="block text-[12px] font-medium text-[var(--text-secondary)] mb-1.5"
+                >
+                  Custom outbound headers
+                </label>
+                <textarea
+                  id="dest-headers-json"
+                  rows={3}
+                  value={destHeadersJson}
+                  aria-invalid={Boolean(headersError)}
+                  aria-describedby={headersError ? "dest-headers-error" : undefined}
+                  onChange={(e) => {
+                    setDestHeadersJson(e.target.value);
+                    if (headersError) setHeadersError(null);
+                  }}
+                  className={`w-full px-3.5 py-2.5 text-[12.5px] font-mono bg-[#f6f7f9] text-[var(--text-primary)] border rounded-[14px] ${
+                    headersError
+                      ? "border-[#e11d48]"
+                      : "border-[var(--border-hairline)]"
+                  }`}
+                />
+                {headersError ? (
+                  <p
+                    id="dest-headers-error"
+                    role="alert"
+                    className="mt-1.5 text-[12px] text-[#e11d48]"
+                  >
+                    {headersError}
+                  </p>
+                ) : (
+                  <p className="mt-1.5 text-[11.5px] text-[var(--text-muted)]">
+                    JSON object, or one Name: value per line.
+                  </p>
+                )}
+              </div>
+
+              {/* Filter Rules builder */}
+              <div className="rounded-[16px] bg-[#f8f9fb] border border-[var(--border-hairline)]/90 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-medium text-[var(--text-primary)]">
+                    Filter rules (optional, all rules must match)
+                  </span>
                   <button
                     type="button"
-                    aria-label={`Remove filter rule ${idx + 1}`}
                     onClick={() =>
-                      setFilterRules((prev) => prev.filter((_, i) => i !== idx))
+                      setFilterRules((prev) => [
+                        ...prev,
+                        { field: "", operator: "equals", value: "" },
+                      ])
                     }
-                    className="col-span-1 text-xs font-mono text-[var(--status-failed)] cursor-pointer"
+                    className="h-7 px-3 rounded-full bg-white border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[11.5px] font-medium text-[var(--text-primary)] cursor-pointer shrink-0"
                   >
-                    x
+                    + Add filter rule
                   </button>
                 </div>
-              ))}
-            </div>
 
-            <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-medium text-[var(--text-primary)]">
-                  Field Mappings (optional JSON path -&gt; target key)
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFieldMappings((prev) => [
-                      ...prev,
-                      { sourcePath: "", targetKey: "" },
-                    ])
-                  }
-                  className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline cursor-pointer shrink-0"
+                {filterRules.length === 0 ? (
+                  <p className="text-[12px] text-[var(--text-muted)]">
+                    No filter rules — all events reaching this endpoint will forward.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {filterRules.map((rule, idx) => (
+                      <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                        <input
+                          type="text"
+                          placeholder="event"
+                          aria-label={`Filter rule ${idx + 1} field`}
+                          value={rule.field}
+                          onChange={(e) =>
+                            setFilterRules((prev) =>
+                              prev.map((r, i) => (i === idx ? { ...r, field: e.target.value } : r))
+                            )
+                          }
+                          className="col-span-4 min-w-0 px-3 py-2 text-[12px] font-mono bg-white text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[10px]"
+                        />
+                        <select
+                          aria-label={`Filter rule ${idx + 1} operator`}
+                          value={rule.operator}
+                          onChange={(e) =>
+                            setFilterRules((prev) =>
+                              prev.map((r, i) =>
+                                i === idx
+                                  ? { ...r, operator: e.target.value as FilterOperator }
+                                  : r
+                              )
+                            )
+                          }
+                          className="col-span-3 min-w-0 px-2.5 py-2 text-[12px] font-mono bg-white text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[10px]"
+                        >
+                          <option value="equals">equals</option>
+                          <option value="not_equals">not_equals</option>
+                          <option value="contains">contains</option>
+                          <option value="exists">exists</option>
+                        </select>
+                        <input
+                          type="text"
+                          placeholder={
+                            rule.operator === "exists" ? "not needed for exists" : "order.placed"
+                          }
+                          aria-label={`Filter rule ${idx + 1} value`}
+                          value={rule.value ?? ""}
+                          disabled={rule.operator === "exists"}
+                          onChange={(e) =>
+                            setFilterRules((prev) =>
+                              prev.map((r, i) => (i === idx ? { ...r, value: e.target.value } : r))
+                            )
+                          }
+                          className="col-span-4 min-w-0 px-3 py-2 text-[12px] font-mono bg-white text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[10px] disabled:bg-[#f0f2f5] disabled:text-[var(--text-muted)]"
+                        />
+                        <button
+                          type="button"
+                          aria-label={`Remove filter rule ${idx + 1}`}
+                          onClick={() =>
+                            setFilterRules((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="col-span-1 h-8 rounded-full text-[12px] font-mono text-[#e11d48] hover:bg-[#fff1f2] cursor-pointer"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Field Mappings builder */}
+              <div className="rounded-[16px] bg-[#f8f9fb] border border-[var(--border-hairline)]/90 p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[12.5px] font-medium text-[var(--text-primary)]">
+                    Field mappings (optional JSON path -&gt; target key)
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setFieldMappings((prev) => [
+                        ...prev,
+                        { sourcePath: "", targetKey: "" },
+                      ])
+                    }
+                    className="h-7 px-3 rounded-full bg-white border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[11.5px] font-medium text-[var(--text-primary)] cursor-pointer shrink-0"
+                  >
+                    + Add field mapping
+                  </button>
+                </div>
+
+                {fieldMappings.length === 0 ? (
+                  <p className="text-[12px] text-[var(--text-muted)]">
+                    No mappings — payloads forward unchanged.
+                  </p>
+                ) : (
+                  <div className="space-y-2">
+                    {fieldMappings.map((mapping, idx) => (
+                      <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                        <input
+                          type="text"
+                          placeholder="order.id"
+                          aria-label={`Field mapping ${idx + 1} source path`}
+                          value={mapping.sourcePath}
+                          onChange={(e) =>
+                            setFieldMappings((prev) =>
+                              prev.map((m, i) =>
+                                i === idx ? { ...m, sourcePath: e.target.value } : m
+                              )
+                            )
+                          }
+                          className="col-span-5 min-w-0 px-3 py-2 text-[12px] font-mono bg-white text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[10px]"
+                        />
+                        <span className="col-span-1 text-center text-[12px] font-mono text-[var(--text-muted)]">
+                          -&gt;
+                        </span>
+                        <input
+                          type="text"
+                          placeholder="reference_id"
+                          aria-label={`Field mapping ${idx + 1} target key`}
+                          value={mapping.targetKey}
+                          onChange={(e) =>
+                            setFieldMappings((prev) =>
+                              prev.map((m, i) =>
+                                i === idx ? { ...m, targetKey: e.target.value } : m
+                              )
+                            )
+                          }
+                          className="col-span-5 min-w-0 px-3 py-2 text-[12px] font-mono bg-white text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[10px]"
+                        />
+                        <button
+                          type="button"
+                          aria-label={`Remove field mapping ${idx + 1}`}
+                          onClick={() =>
+                            setFieldMappings((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="col-span-1 h-8 rounded-full text-[12px] font-mono text-[#e11d48] hover:bg-[#fff1f2] cursor-pointer"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {destError && (
+                <div
+                  role="alert"
+                  className="px-4 py-3 text-[12.5px] font-medium rounded-[14px] bg-[#fff1f2] border border-[#fecdd3] text-[#e11d48]"
                 >
-                  + Add field mapping
+                  {destError}
+                </div>
+              )}
+
+              <div className="pt-1 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={addingDest}
+                  className="h-10 px-5 rounded-full text-[13px] font-medium bg-[#141518] hover:bg-[#27292f] text-white shadow-[0_2px_8px_rgba(20,21,24,0.16)] cursor-pointer disabled:opacity-50"
+                >
+                  {addingDest ? "Validating & Adding..." : "Add destination →"}
                 </button>
               </div>
-              {fieldMappings.map((mapping, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-1.5 sm:gap-2 items-center">
-                  <input
-                    type="text"
-                    placeholder="order.id"
-                    aria-label={`Field mapping ${idx + 1} source path`}
-                    value={mapping.sourcePath}
-                    onChange={(e) =>
-                      setFieldMappings((prev) =>
-                        prev.map((m, i) =>
-                          i === idx ? { ...m, sourcePath: e.target.value } : m
-                        )
-                      )
-                    }
-                    className="col-span-5 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-                  />
-                  <span className="col-span-1 text-center text-xs font-mono text-[var(--text-muted)]">
-                    -&gt;
-                  </span>
-                  <input
-                    type="text"
-                    placeholder="reference_id"
-                    aria-label={`Field mapping ${idx + 1} target key`}
-                    value={mapping.targetKey}
-                    onChange={(e) =>
-                      setFieldMappings((prev) =>
-                        prev.map((m, i) =>
-                          i === idx ? { ...m, targetKey: e.target.value } : m
-                        )
-                      )
-                    }
-                    className="col-span-5 min-w-0 px-2 py-1 text-xs font-mono bg-[var(--bg-inset)] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-                  />
-                  <button
-                    type="button"
-                    aria-label={`Remove field mapping ${idx + 1}`}
-                    onClick={() =>
-                      setFieldMappings((prev) => prev.filter((_, i) => i !== idx))
-                    }
-                    className="col-span-1 text-xs font-mono text-[var(--status-failed)] cursor-pointer"
-                  >
-                    x
-                  </button>
-                </div>
-              ))}
             </div>
-
-            <button
-              type="submit"
-              disabled={addingDest}
-              className="px-4 py-2 text-xs font-medium bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)] cursor-pointer disabled:opacity-50"
-            >
-              {addingDest ? "Validating & Adding..." : "Add destination"}
-            </button>
           </form>
         </section>
       </div>

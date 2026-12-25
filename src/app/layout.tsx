@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo, IBM_Plex_Mono } from "next/font/google";
+import { Archivo, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 const archivo = Archivo({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-archivo",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -17,14 +24,21 @@ const ibmPlexMono = IBM_Plex_Mono({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0b0e13",
-  colorScheme: "dark",
+  themeColor: "#2563eb",
+  colorScheme: "light",
 };
 
 export const metadata: Metadata = {
-  title: "FlowRelay - webhook relay with retries",
+  title: "FlowRelay — Self-hosted webhook relay with retries & replay",
   description:
-    "Self-hosted webhook relay with HMAC verification, filtering, retries and dead letters for small teams.",
+    "Self-hosted webhook relay with HMAC-SHA256 verification, destination filtering, field mapping, exponential backoff retries, SSRF protection, and dead-letter replay.",
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+    ],
+    shortcut: "/favicon.svg",
+    apple: "/favicon.svg",
+  },
 };
 
 export default function RootLayout({
@@ -35,9 +49,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${archivo.variable} ${ibmPlexMono.variable}`}
+      className={`${archivo.variable} ${plusJakarta.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-x-hidden">
+      <body className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-x-clip">
         {children}
       </body>
     </html>

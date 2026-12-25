@@ -228,19 +228,53 @@ export async function ingestWebhook(params: {
     return evaluateFilterRules(parsedPayload, rules);
   });
 
-  const event = await prisma.webhookEvent.create({
-    data: {
-      endpointId: endpoint.id,
-      idempotencyKey,
-      sourceIp: params.sourceIp ?? null,
-      headersJson: JSON.stringify(storedHeaders),
-      rawBody: params.rawBody,
-      contentType: normalizedHeaders["content-type"] ?? null,
-      signatureHeader,
-      signatureStatus,
-      status: matchingDestinations.length > 0 ? "QUEUED" : "FILTERED",
-    },
-  });
+  let event;
+  try {
+    event = await prisma.webhookEvent.create({
+      data: {
+        endpointId: endpoint.id,
+        idempotencyKey,
+        sourceIp: params.sourceIp ?? null,
+        headersJson: JSON.stringify(storedHeaders),
+        rawBody: params.rawBody,
+        contentType: normalizedHeaders["content-type"] ?? null,
+        signatureHeader,
+        signatureStatus,
+        status: matchingDestinations.length > 0 ? "QUEUED" : "FILTERED",
+      },
+    });
+  } catch (err) {
+    // Handle concurrent duplicate idempotency-key race cleanly
+    if (
+      idempotencyKey &&
+      typeof err === "object" &&
+      err !== null &&
+      "code" in err &&
+      (err as { code?: string }).code === "P2002"
+    ) {
+      const existing = await prisma.webhookEvent.findUnique({
+        where: {
+          endpointId_idempotencyKey: {
+            endpointId: endpoint.id,
+            idempotencyKey,
+          },
+        },
+        select: { id: true, signatureStatus: true },
+      });
+      if (existing) {
+        return {
+          httpStatus: 200,
+          deduplicated: true,
+          rejected: false,
+          eventId: existing.id,
+          signatureStatus: existing.signatureStatus,
+          queuedDeliveries: 0,
+          message: "Duplicate idempotency key; existing event preserved.",
+        };
+      }
+    }
+    throw err;
+  }
 
   if (matchingDestinations.length > 0) {
     for (const dest of matchingDestinations) {

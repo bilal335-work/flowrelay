@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { jsonError, requireApiSession } from "@/lib/api-helpers";
+import { ingestWebhook } from "@/lib/delivery-engine";
 import { signWebhookPayload } from "@/lib/hmac";
 import { ensureSqlitePragmas, prisma } from "@/lib/prisma";
+import { startInProcessWorker, triggerWorkerTick } from "@/lib/worker-loop";
 
 export async function POST(request: Request) {
   await ensureSqlitePragmas();
@@ -49,24 +51,40 @@ export async function POST(request: Request) {
       "t=1700000000,v1=0000000000000000000000000000000000000000000000000000000000000000";
   }
 
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const sourceIp = forwardedFor ? forwardedFor.split(",")[0]?.trim() : "127.0.0.1";
+
+  const configuredBase = process.env.APP_BASE_URL?.replace(/\/+$/, "");
   const originUrl = new URL(request.url);
   if (originUrl.hostname === "0.0.0.0") {
     originUrl.hostname = "127.0.0.1";
   }
-  const ingestUrl = `${originUrl.origin}/api/ingest/${endpoint.slug}`;
+  const ingestUrl = `${configuredBase || originUrl.origin}/api/ingest/${endpoint.slug}`;
 
-  const response = await fetch(ingestUrl, {
-    method: "POST",
+  // Invoke the ingestion engine directly so test webhooks work reliably behind
+  // reverse proxies without self-fetch hairpinning issues.
+  const result = await ingestWebhook({
+    slug: endpoint.slug,
+    rawBody: rawPayload,
     headers,
-    body: rawPayload,
+    sourceIp,
   });
 
-  const result = await response.json().catch(() => ({}));
+  if (result.queuedDeliveries && result.queuedDeliveries > 0) {
+    startInProcessWorker();
+    triggerWorkerTick();
+  }
+
   return NextResponse.json(
     {
-      httpStatus: response.status,
+      httpStatus: result.httpStatus,
       ingestUrl,
-      ...result,
+      eventId: result.eventId ?? null,
+      deduplicated: result.deduplicated,
+      rejected: result.rejected,
+      signatureStatus: result.signatureStatus ?? null,
+      queuedDeliveries: result.queuedDeliveries ?? 0,
+      message: result.message,
     },
     { status: 200 }
   );

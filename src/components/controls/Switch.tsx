@@ -72,21 +72,21 @@ export function Switch({
         aria-label={ariaLabel}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full border p-[2px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${
+        className={`relative inline-flex h-[20px] w-9 shrink-0 items-center rounded-full border p-[2px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-canvas)] ${
           disabled ? "cursor-not-allowed" : "cursor-pointer"
         } ${
           checked
-            ? "bg-[var(--bg-raised)] border-[var(--border-strong)]"
-            : "bg-[var(--bg-inset)] border-[var(--border-strong)]"
+            ? "bg-[var(--accent)] border-[var(--accent)]"
+            : "bg-[var(--bg-raised)] border-[var(--border-strong)]"
         }`}
       >
         <span
           ref={knobRef}
           aria-hidden="true"
-          className={`block h-3 w-3 rounded-full transition-colors duration-200 ${
+          className={`block h-3.5 w-3.5 rounded-full shadow-xs transition-colors duration-200 ${
             checked
-              ? "bg-[var(--primary-bg)] translate-x-[14px]"
-              : "bg-[var(--text-muted)] translate-x-0"
+              ? "bg-white translate-x-[15px]"
+              : "bg-white translate-x-0"
           }`}
         />
       </button>

@@ -2,19 +2,22 @@
 
 import { getStatusTone, getStatusWord, StatusTone } from "./statusHelpers";
 
-// Status reads as plain text with a small dot. No pill container.
+const PILL_CLASSES: Record<StatusTone, string> = {
+  delivered:
+    "bg-[var(--status-delivered-bg)] text-[var(--status-delivered)] border-[var(--status-delivered-border)]",
+  retrying:
+    "bg-[var(--status-retrying-bg)] text-[var(--status-retrying)] border-[var(--status-retrying-border)]",
+  failed:
+    "bg-[var(--status-failed-bg)] text-[var(--status-failed)] border-[var(--status-failed-border)]",
+  queued:
+    "bg-[var(--status-queued-bg)] text-[var(--status-queued)] border-[var(--status-queued-border)]",
+};
+
 const DOT_CLASSES: Record<StatusTone, string> = {
   delivered: "bg-[var(--status-delivered)]",
   retrying: "bg-[var(--status-retrying)]",
   failed: "bg-[var(--status-failed)]",
   queued: "bg-[var(--status-queued)]",
-};
-
-const TEXT_CLASSES: Record<StatusTone, string> = {
-  delivered: "text-[var(--status-delivered)]",
-  retrying: "text-[var(--status-retrying)]",
-  failed: "text-[var(--status-failed)]",
-  queued: "text-[var(--text-secondary)]",
 };
 
 export function StatusBadge({
@@ -29,7 +32,7 @@ export function StatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 text-[12px] font-medium leading-none whitespace-nowrap ${TEXT_CLASSES[tone]}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11.5px] font-semibold leading-none whitespace-nowrap ${PILL_CLASSES[tone]}`}
     >
       <span
         aria-hidden="true"
@@ -37,7 +40,7 @@ export function StatusBadge({
       />
       <span>{word}</span>
       {code !== undefined && code !== null && code !== "" && (
-        <span className="font-mono tabular-nums text-[var(--text-muted)]">{code}</span>
+        <span className="font-mono tabular-nums opacity-80">{code}</span>
       )}
     </span>
   );

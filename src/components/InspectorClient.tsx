@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { EndpointRecord, EventRecord } from "@/lib/types";
 import { ProgressButton } from "./controls/ProgressButton";
 import { SegmentedControl } from "./controls/SegmentedControl";
 import { Switch } from "./controls/Switch";
+import { Logo } from "./Logo";
 import { StatusBadge } from "./StatusBadge";
 import {
   extractEventType,
@@ -63,45 +65,20 @@ function buildPacketPath(evt: EventRecord): PacketStep[] {
   const receiveStep: PacketStep = {
     key: "receive",
     label: "Receive",
-    stateLabel: "Stored",
+    stateLabel: "Stored in SQLite",
     tone: "delivered",
   };
 
   const verifyStep: PacketStep = rejected
-    ? {
-        key: "verify",
-        label: "Verify",
-        stateLabel: "Rejected 401",
-        tone: "failed",
-      }
+    ? { key: "verify", label: "Verify", stateLabel: "Rejected 401", tone: "failed" }
     : evt.signatureStatus === "VALID"
-      ? {
-          key: "verify",
-          label: "Verify",
-          stateLabel: "HMAC valid",
-          tone: "delivered",
-        }
-      : {
-          key: "verify",
-          label: "Verify",
-          stateLabel: "Unsigned",
-          tone: "queued",
-        };
+      ? { key: "verify", label: "Verify", stateLabel: "HMAC valid", tone: "delivered" }
+      : { key: "verify", label: "Verify", stateLabel: "Unsigned", tone: "queued" };
 
   const routeStep: PacketStep = rejected
-    ? {
-        key: "route",
-        label: "Route",
-        stateLabel: "Blocked",
-        tone: "failed",
-      }
+    ? { key: "route", label: "Route", stateLabel: "Blocked", tone: "failed" }
     : filtered
-      ? {
-          key: "route",
-          label: "Route",
-          stateLabel: "Filtered",
-          tone: "queued",
-        }
+      ? { key: "route", label: "Route", stateLabel: "Filtered", tone: "queued" }
       : {
           key: "route",
           label: "Route",
@@ -111,80 +88,49 @@ function buildPacketPath(evt: EventRecord): PacketStep[] {
 
   let retryStep: PacketStep;
   if (rejected || filtered) {
-    retryStep = {
-      key: "retry",
-      label: "Retry",
-      stateLabel: "Skipped",
-      tone: "queued",
-    };
+    retryStep = { key: "retry", label: "Retry", stateLabel: "Skipped", tone: "queued" };
   } else if (allDelivered) {
-    retryStep = {
-      key: "retry",
-      label: "Retry",
-      stateLabel: "Delivered",
-      tone: "delivered",
-    };
+    retryStep = { key: "retry", label: "Retry", stateLabel: "Delivered", tone: "delivered" };
   } else if (hasRetrying) {
-    retryStep = {
-      key: "retry",
-      label: "Retry",
-      stateLabel: "Retrying",
-      tone: "retrying",
-    };
+    retryStep = { key: "retry", label: "Retry", stateLabel: "Retrying", tone: "retrying" };
   } else if (hasDeadLetter || hasFailed) {
-    retryStep = {
-      key: "retry",
-      label: "Retry",
-      stateLabel: "Exhausted",
-      tone: "failed",
-    };
+    retryStep = { key: "retry", label: "Retry", stateLabel: "Exhausted", tone: "failed" };
   } else {
-    retryStep = {
-      key: "retry",
-      label: "Retry",
-      stateLabel: "Queued",
-      tone: "queued",
-    };
+    retryStep = { key: "retry", label: "Retry", stateLabel: "Queued", tone: "queued" };
   }
 
   let dlqStep: PacketStep;
   if (hasDeadLetter) {
-    dlqStep = {
-      key: "dead-letter",
-      label: "Dead letter",
-      stateLabel: "Parked",
-      tone: "failed",
-    };
+    dlqStep = { key: "dlq", label: "Dead letter", stateLabel: "Queued for replay", tone: "failed" };
+  } else if (rejected || filtered) {
+    dlqStep = { key: "dlq", label: "Dead letter", stateLabel: "Skipped", tone: "queued" };
   } else if (allDelivered) {
-    dlqStep = {
-      key: "dead-letter",
-      label: "Dead letter",
-      stateLabel: "Not needed",
-      tone: "delivered",
-    };
+    dlqStep = { key: "dlq", label: "Dead letter", stateLabel: "Not needed", tone: "delivered" };
   } else {
-    dlqStep = {
-      key: "dead-letter",
-      label: "Dead letter",
-      stateLabel: "Standby",
-      tone: "queued",
-    };
+    dlqStep = { key: "dlq", label: "Dead letter", stateLabel: "Standby", tone: "queued" };
   }
 
   return [receiveStep, verifyStep, routeStep, retryStep, dlqStep];
 }
 
-const STEP_TONE_DOT: Record<PacketStep["tone"], string> = {
-  delivered: "bg-[var(--status-delivered)]",
-  retrying: "bg-[var(--status-retrying)]",
-  failed: "bg-[var(--status-failed)]",
-  queued: "bg-[var(--status-queued)]",
+const STEP_BAR: Record<PacketStep["tone"], string> = {
+  delivered: "bg-[#16a34a]",
+  retrying: "bg-[#d97706]",
+  failed: "bg-[#e11d48]",
+  queued: "bg-[#cbd5e1]",
 };
 
-const STEP_TONE_TEXT: Record<PacketStep["tone"], string> = {
-  delivered: "text-[var(--status-delivered)]",
-  retrying: "text-[var(--status-retrying)]",
-  failed: "text-[var(--status-failed)]",
+const STEP_BG: Record<PacketStep["tone"], string> = {
+  delivered: "bg-[#ecfdf3]/60 border-[#bbf7d0]/80",
+  retrying: "bg-[#fffbeb]/80 border-[#fde68a]/90",
+  failed: "bg-[#fff1f2]/80 border-[#fecdd3]/90",
+  queued: "bg-[#f8f9fb] border-[var(--border-hairline)]",
+};
+
+const STEP_TEXT: Record<PacketStep["tone"], string> = {
+  delivered: "text-[#15803d]",
+  retrying: "text-[#b45309]",
+  failed: "text-[#e11d48]",
   queued: "text-[var(--text-muted)]",
 };
 
@@ -195,87 +141,74 @@ export function InspectorClient({
   initialEndpointFilter = "",
   initialStatusFilter = "",
 }: InspectorClientProps) {
-  const hasInitialFilter = Boolean(initialEndpointFilter || initialStatusFilter);
+  const router = useRouter();
   const [events, setEvents] = useState<EventRecord[]>(initialEvents);
+  const [selectedId, setSelectedId] = useState<string>(
+    initialSelectedId || initialEvents[0]?.id || ""
+  );
   const [endpointFilter, setEndpointFilter] = useState<string>(initialEndpointFilter);
   const [statusFilter, setStatusFilter] = useState<string>(initialStatusFilter);
-  const [selectedId, setSelectedId] = useState<string>(
-    initialSelectedId || (hasInitialFilter ? "" : initialEvents[0]?.id || "")
-  );
   const [autoPoll, setAutoPoll] = useState<boolean>(true);
+  const [showRawBody, setShowRawBody] = useState<boolean>(false);
   const [replayingId, setReplayingId] = useState<string | null>(null);
   const [replayFeedback, setReplayFeedback] = useState<string | null>(null);
-  const [showRawBody, setShowRawBody] = useState<boolean>(false);
-  const [loadingEvents, setLoadingEvents] = useState<boolean>(hasInitialFilter);
-  const [loadCounter, setLoadCounter] = useState<number>(0);
+  const [copiedPayload, setCopiedPayload] = useState<boolean>(false);
+  const [loadingEvents, setLoadingEvents] = useState<boolean>(
+    Boolean(initialEndpointFilter || initialStatusFilter)
+  );
   const [loadFailed, setLoadFailed] = useState<boolean>(false);
-
-  const fetchSeqRef = useRef<number>(0);
-  const loadingEventsRef = useRef<boolean>(hasInitialFilter);
-  const mountedRef = useRef<boolean>(true);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
+  const [loadCounter, setLoadCounter] = useState<number>(0);
+  const loadingEventsRef = useRef<boolean>(false);
 
   const fetchEvents = useCallback(
     async (
-      endpointVal: string = endpointFilter,
-      statusVal: string = statusFilter,
-      showSkeleton: boolean = false
+      nextEndpoint = endpointFilter,
+      nextStatus = statusFilter,
+      showSkeleton = false
     ) => {
-      const seq = ++fetchSeqRef.current;
-      const startedAt = Date.now();
-
       if (showSkeleton) {
         loadingEventsRef.current = true;
         setLoadingEvents(true);
+        setLoadFailed(false);
       }
 
-      let nextEvents: EventRecord[] | null = null;
-      try {
-        const params = new URLSearchParams();
-        params.set("limit", "60");
-        if (endpointVal) params.set("endpointId", endpointVal);
-        if (statusVal) params.set("status", statusVal);
+      const params = new URLSearchParams();
+      params.set("limit", "40");
+      if (nextEndpoint) params.set("endpointId", nextEndpoint);
+      if (nextStatus) params.set("status", nextStatus);
 
+      try {
         const res = await fetch(`/api/events?${params.toString()}`, {
           cache: "no-store",
         });
-        if (res.ok) {
-          const data = await res.json();
-          nextEvents = data.events;
+        if (!res.ok) {
+          if (showSkeleton) {
+            setLoadFailed(true);
+            setEvents([]);
+            setLoadCounter((c) => c + 1);
+          }
+          return;
         }
-      } catch {
-        // Ignore transient fetch errors and let loading state clear cleanly.
-      }
-
-      if (showSkeleton) {
-        const elapsed = Date.now() - startedAt;
-        if (elapsed < 280) {
-          await new Promise((resolve) => setTimeout(resolve, 280 - elapsed));
-        }
-      }
-
-      if (!mountedRef.current || seq !== fetchSeqRef.current) return;
-
-      if (nextEvents !== null) {
-        setEvents(nextEvents);
-        setLoadFailed(false);
+        const data = await res.json();
+        const incoming: EventRecord[] = data.events ?? [];
+        setEvents(incoming);
+        setSelectedId((prev) =>
+          incoming.some((e) => e.id === prev) ? prev : incoming[0]?.id || ""
+        );
         if (showSkeleton) {
           setLoadCounter((c) => c + 1);
         }
-      } else {
-        // Keep any stale list on screen, the empty state explains the failure.
-        setLoadFailed(true);
-      }
-
-      if (showSkeleton) {
-        loadingEventsRef.current = false;
-        setLoadingEvents(false);
+      } catch {
+        if (showSkeleton) {
+          setLoadFailed(true);
+          setEvents([]);
+          setLoadCounter((c) => c + 1);
+        }
+      } finally {
+        if (showSkeleton) {
+          loadingEventsRef.current = false;
+          setLoadingEvents(false);
+        }
       }
     },
     [endpointFilter, statusFilter]
@@ -284,49 +217,43 @@ export function InspectorClient({
   useEffect(() => {
     if (!autoPoll) return;
     const timer = setInterval(() => {
-      if (loadingEventsRef.current) return;
-      void fetchEvents(endpointFilter, statusFilter, false);
+      if (!loadingEventsRef.current) {
+        void fetchEvents(endpointFilter, statusFilter, false);
+      }
     }, 2000);
     return () => clearInterval(timer);
-  }, [autoPoll, endpointFilter, fetchEvents, statusFilter]);
+  }, [autoPoll, endpointFilter, statusFilter, fetchEvents]);
 
   useEffect(() => {
     if (!initialEndpointFilter && !initialStatusFilter) return;
+    let active = true;
+    loadingEventsRef.current = true;
 
-    const seq = ++fetchSeqRef.current;
-    const startedAt = Date.now();
     const params = new URLSearchParams();
-    params.set("limit", "60");
+    params.set("limit", "40");
     if (initialEndpointFilter) params.set("endpointId", initialEndpointFilter);
     if (initialStatusFilter) params.set("status", initialStatusFilter);
 
-    let active = true;
-    (async () => {
-      let nextEvents: EventRecord[] | null = null;
+    void (async () => {
       try {
         const res = await fetch(`/api/events?${params.toString()}`, {
           cache: "no-store",
         });
-        if (res.ok) {
+        if (!active) return;
+        if (!res.ok) {
+          setLoadFailed(true);
+          setEvents([]);
+        } else {
+          setLoadFailed(false);
           const data = await res.json();
-          nextEvents = data.events;
+          const incoming: EventRecord[] = data.events ?? [];
+          setEvents(incoming);
+          setSelectedId((prev) =>
+            incoming.some((e) => e.id === prev) ? prev : incoming[0]?.id || ""
+          );
         }
       } catch {
-        // Ignore transient fetch errors and let loading state clear cleanly.
-      }
-
-      const elapsed = Date.now() - startedAt;
-      if (elapsed < 280) {
-        await new Promise((resolve) => setTimeout(resolve, 280 - elapsed));
-      }
-
-      if (!active || !mountedRef.current || seq !== fetchSeqRef.current) return;
-
-      if (nextEvents !== null) {
-        setEvents(nextEvents);
-        setLoadFailed(false);
-        setLoadCounter((c) => c + 1);
-      } else {
+        if (!active) return;
         setLoadFailed(true);
       }
       loadingEventsRef.current = false;
@@ -366,6 +293,7 @@ export function InspectorClient({
         setReplayFeedback(data.message || "Replay executed.");
       }
       await fetchEvents(endpointFilter, statusFilter, false);
+      router.refresh();
     } catch {
       setReplayFeedback("Network error while requesting replay.");
     } finally {
@@ -373,122 +301,116 @@ export function InspectorClient({
     }
   }
 
+  async function handleCopyPayload() {
+    if (!selectedEvent) return;
+    try {
+      await navigator.clipboard.writeText(
+        showRawBody ? selectedEvent.rawBody : prettyJson(selectedEvent.rawBody)
+      );
+      setCopiedPayload(true);
+      setTimeout(() => setCopiedPayload(false), 1600);
+    } catch {
+      // Ignore clipboard failures
+    }
+  }
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[22px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
-            Event inspector
+    <div className="space-y-5">
+      {/* Zentra-style Header + Pill Filter Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <h1 className="text-[32px] sm:text-[36px] font-medium leading-none tracking-[-0.03em] text-[var(--text-primary)]">
+            Inspector
           </h1>
-          <p className="mt-1 text-[13.5px] text-[var(--text-secondary)] max-w-[65ch]">
-            Inspect raw inbound payloads, signature verification, headers, and outbound delivery attempts.
-          </p>
-        </div>
-      </div>
-
-      {/* Quiet filter toolbar with visible labels */}
-      <div className="border-t border-[var(--border-hairline)] pt-5 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex flex-wrap items-end gap-4">
-          <div>
-            <label
-              htmlFor="inspector-endpoint-filter"
-              className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1"
-            >
-              Endpoint
-            </label>
-            <select
-              id="inspector-endpoint-filter"
-              value={endpointFilter}
-              onChange={(e) => {
-                const next = e.target.value;
-                setEndpointFilter(next);
-                void fetchEvents(next, statusFilter, true);
-              }}
-              aria-label="Filter by endpoint"
-              className="px-2.5 py-1.5 text-[12px] bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)]"
-            >
-              <option value="">All endpoints</option>
-              {endpoints.map((ep) => (
-                <option key={ep.id} value={ep.id}>
-                  {ep.name} (/{ep.slug})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="inspector-status-filter"
-              className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1"
-            >
-              Status
-            </label>
-            <select
-              id="inspector-status-filter"
-              value={statusFilter}
-              onChange={(e) => {
-                const next = e.target.value;
-                setStatusFilter(next);
-                void fetchEvents(endpointFilter, next, true);
-              }}
-              aria-label="Filter by status"
-              className="px-2.5 py-1.5 text-[12px] bg-[var(--bg-inset)] text-[var(--text-primary)] border border-[var(--border-hairline)] rounded-[var(--radius-control)] font-mono"
-            >
-              <option value="">All statuses</option>
-              <option value="DELIVERED">DELIVERED</option>
-              <option value="RETRYING">RETRYING</option>
-              <option value="QUEUED">QUEUED</option>
-              <option value="PARTIAL">PARTIAL</option>
-              <option value="FAILED">FAILED</option>
-              <option value="FILTERED">FILTERED</option>
-              <option value="REJECTED">REJECTED</option>
-            </select>
-          </div>
+          <span className="h-7 px-3 rounded-full bg-white border border-[var(--border-hairline)] shadow-[0_1px_2px_rgba(15,23,42,0.03)] inline-flex items-center text-[12px] font-mono tabular-nums text-[var(--text-secondary)]">
+            {events.length} events
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Switch
-            checked={autoPoll}
-            onChange={setAutoPoll}
-            className="text-[12px] text-[var(--text-secondary)]"
-            label={<span>Auto-poll (2s)</span>}
-          />
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            id="inspector-endpoint-filter"
+            value={endpointFilter}
+            onChange={(e) => {
+              const next = e.target.value;
+              setEndpointFilter(next);
+              void fetchEvents(next, statusFilter, true);
+            }}
+            aria-label="Filter by endpoint"
+            className="h-9 px-3.5 rounded-full bg-white border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[12.5px] font-medium text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.02)] cursor-pointer"
+          >
+            <option value="">All endpoints</option>
+            {endpoints.map((ep) => (
+              <option key={ep.id} value={ep.id}>
+                {ep.name} (/{ep.slug})
+              </option>
+            ))}
+          </select>
+
+          <select
+            id="inspector-status-filter"
+            value={statusFilter}
+            onChange={(e) => {
+              const next = e.target.value;
+              setStatusFilter(next);
+              void fetchEvents(endpointFilter, next, true);
+            }}
+            aria-label="Filter by status"
+            className="h-9 px-3.5 rounded-full bg-white border border-[var(--border-hairline)] hover:border-[var(--border-strong)] text-[12.5px] font-medium text-[var(--text-primary)] shadow-[0_1px_2px_rgba(15,23,42,0.02)] cursor-pointer"
+          >
+            <option value="">All statuses</option>
+            <option value="DELIVERED">Delivered</option>
+            <option value="RETRYING">Retrying</option>
+            <option value="QUEUED">Queued</option>
+            <option value="PARTIAL">Partial</option>
+            <option value="FAILED">Failed</option>
+            <option value="FILTERED">Filtered</option>
+            <option value="REJECTED">Rejected</option>
+          </select>
+
+          <div className="h-9 px-3.5 rounded-full bg-white border border-[var(--border-hairline)] shadow-[0_1px_2px_rgba(15,23,42,0.02)] inline-flex items-center">
+            <Switch
+              checked={autoPoll}
+              onChange={setAutoPoll}
+              className="text-[12.5px] text-[var(--text-secondary)]"
+              label={<span>Live 2s</span>}
+            />
+          </div>
 
           <button
             type="button"
             onClick={() => void fetchEvents(endpointFilter, statusFilter, true)}
-            className="px-3 py-1.5 text-[12px] font-medium bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer"
+            className="h-9 px-4 rounded-full bg-[#eceef2] hover:bg-[#e2e5eb] text-[12.5px] font-medium text-[var(--text-primary)] cursor-pointer"
           >
             Refresh
           </button>
         </div>
       </div>
 
-      {/* Master-detail split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-4 border-t border-[var(--border-hairline)]">
-          <div className="py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between text-[12px]">
-            <span className="font-semibold text-[var(--text-primary)]">
-              Events ({events.length})
+      {/* Full-width Zentra Master-Detail Bento */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left Event Stream Card */}
+        <aside className="lg:col-span-4 fr-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between">
+            <span className="text-[14.5px] font-medium text-[var(--text-primary)]">
+              Event stream
             </span>
-            <span className="text-[11px] text-[var(--text-muted)]">Newest first</span>
+            <span className="text-[11.5px] text-[var(--text-muted)]">Newest first</span>
           </div>
 
           <div aria-busy={loadingEvents}>
             {loadingEvents ? (
-              <div className="divide-y divide-[var(--border-hairline)]">
-                <span className="sr-only" role="status">
-                  Loading events
-                </span>
+              <div className="p-4 space-y-3">
+                <span className="sr-only" role="status">Loading events</span>
                 {Array.from({ length: 5 }, (_, idx) => (
-                  <div key={idx} className="py-3 space-y-2">
+                  <div key={idx} className="p-3.5 rounded-[14px] bg-[#f8f9fb] space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="fr-skeleton h-3 w-36 rounded-[var(--radius-chip)]" />
-                      <span className="fr-skeleton h-4 w-16 rounded-[var(--radius-chip)]" />
+                      <span className="fr-skeleton h-3.5 w-32 rounded-full" />
+                      <span className="fr-skeleton h-5 w-16 rounded-full" />
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="fr-skeleton h-3 w-24 rounded-[var(--radius-chip)]" />
-                      <span className="fr-skeleton h-3 w-14 rounded-[var(--radius-chip)]" />
+                      <span className="fr-skeleton h-3 w-24 rounded-full" />
+                      <span className="fr-skeleton h-3 w-14 rounded-full" />
                     </div>
                   </div>
                 ))}
@@ -496,21 +418,17 @@ export function InspectorClient({
             ) : events.length === 0 ? (
               <div
                 key={loadCounter}
-                className={`py-4 text-[13px] text-[var(--text-secondary)] space-y-3${
+                className={`p-6 text-[13.5px] text-[var(--text-secondary)] space-y-3${
                   loadCounter > 0 ? " fr-handoff-in" : ""
                 }`}
               >
                 {loadFailed ? (
                   <>
-                    <p>
-                      Could not load events. Check your connection, then retry.
-                    </p>
+                    <p>Could not load events. Check your connection, then retry.</p>
                     <button
                       type="button"
-                      onClick={() =>
-                        void fetchEvents(endpointFilter, statusFilter, true)
-                      }
-                      className="px-3 py-1.5 text-[12px] font-medium bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer"
+                      onClick={() => void fetchEvents(endpointFilter, statusFilter, true)}
+                      className="h-9 px-4 rounded-full bg-[#141518] text-white text-[12.5px] font-medium cursor-pointer"
                     >
                       Retry
                     </button>
@@ -525,28 +443,28 @@ export function InspectorClient({
                         setStatusFilter("");
                         void fetchEvents("", "", true);
                       }}
-                      className="px-3 py-1.5 text-[12px] font-medium bg-[var(--bg-raised)] text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] rounded-[var(--radius-control)] cursor-pointer"
+                      className="h-9 px-4 rounded-full bg-[#141518] text-white text-[12.5px] font-medium cursor-pointer"
                     >
                       Clear filters
                     </button>
                   </>
                 ) : (
-                  <p>
-                    No events yet. Send a sample webhook in{" "}
-                    <Link
-                      href="/test-sender"
-                      className="text-[var(--text-primary)] underline underline-offset-2 hover:no-underline"
-                    >
-                      Test sender
-                    </Link>
-                    .
-                  </p>
+                  <div className="flex flex-col items-start gap-3">
+                    <Logo size={28} className="rounded-[8px]" />
+                    <p>
+                      No events yet. Send a sample webhook in{" "}
+                      <Link href="/test-sender" className="text-[#2563eb] font-medium hover:underline">
+                        Test sender →
+                      </Link>
+                    </p>
+                  </div>
                 )}
               </div>
             ) : (
               <div
                 key={loadCounter}
-                className={`divide-y divide-[var(--border-hairline)] max-h-[760px] overflow-y-auto${
+                data-lenis-prevent
+                className={`p-3 space-y-1.5 max-h-[760px] overflow-y-auto${
                   loadCounter > 0 ? " fr-handoff-in" : ""
                 }`}
               >
@@ -568,44 +486,35 @@ export function InspectorClient({
                         setSelectedId(evt.id);
                         setReplayFeedback(null);
                       }}
-                      className={`w-full text-left flex items-stretch transition-colors cursor-pointer ${
+                      className={`w-full text-left p-3.5 rounded-[16px] border transition-all cursor-pointer space-y-1.5 ${
                         isSelected
-                          ? "bg-[var(--bg-raised)]"
-                          : "hover:bg-[var(--bg-inset)]"
+                          ? "bg-[#eff6ff] border-[#bfdbfe] shadow-[0_2px_10px_rgba(37,99,235,0.08)]"
+                          : "bg-[#f8f9fb]/70 border-transparent hover:bg-[#f1f3f6]"
                       }`}
                     >
-                      {/* Time rail column */}
-                      <div className="w-[70px] shrink-0 px-2.5 py-2.5 border-r border-[var(--border-hairline)] flex flex-col justify-center">
-                        <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`font-mono text-[12.5px] truncate ${
+                            isSelected ? "font-semibold text-[#1e3a8a]" : "font-medium text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {eventType ?? evt.id.slice(0, 14)}
+                        </span>
+                        <StatusBadge status={evt.status} code={latestCode} />
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-[11.5px] font-mono">
+                        <span className="text-[var(--text-secondary)] truncate">
+                          /{evt.endpoint.slug}
+                        </span>
+                        <span className="tabular-nums text-[var(--text-muted)] shrink-0">
                           {formatTimeHms(evt.receivedAt)}
                         </span>
                       </div>
-
-                      <div className="flex-1 min-w-0 px-3 py-2.5 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`font-mono text-[12px] text-[var(--text-primary)] truncate ${
-                              isSelected ? "font-semibold" : "font-normal"
-                            }`}
-                          >
-                            {eventType ?? evt.id.slice(0, 14)}
-                          </span>
-                          <StatusBadge status={evt.status} code={latestCode} />
-                        </div>
-                        <div className="flex items-center justify-between gap-2 text-[11px]">
-                          <span className="font-mono text-[var(--text-secondary)] truncate">
-                            /{evt.endpoint.slug}
-                          </span>
-                          <span className="font-mono tabular-nums text-[var(--text-muted)] shrink-0">
-                            {evt.deliveries.length} destination{evt.deliveries.length === 1 ? "" : "s"}
-                          </span>
-                        </div>
-                        <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
-                          <span className="font-mono truncate">{evt.id.slice(0, 16)}</span>
-                          <span className="shrink-0">
-                            Signature {evt.signatureStatus.toLowerCase()}
-                          </span>
-                        </div>
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
+                        <span className="font-mono truncate">{evt.id.slice(0, 14)}</span>
+                        <span className="shrink-0">
+                          {evt.deliveries.length} dest · {evt.signatureStatus.toLowerCase()}
+                        </span>
                       </div>
                     </button>
                   );
@@ -615,120 +524,118 @@ export function InspectorClient({
           </div>
         </aside>
 
-        <section className="lg:col-span-8 space-y-4">
+        {/* Right Event Detail Bento */}
+        <section className="lg:col-span-8 space-y-5">
           {!selectedEvent ? (
-            <div className="border-t border-[var(--border-hairline)] pt-6 text-[13.5px] text-[var(--text-secondary)]">
-              Select an event to inspect its payload, delivery path and attempts.
+            <div className="fr-card p-8 text-[14px] text-[var(--text-secondary)]">
+              Select an event from the stream to inspect its payload, routing path, and delivery attempts.
             </div>
           ) : (
-            <>
-              {/* Event summary & packet path stepper */}
-              <div className="border-t border-[var(--border-hairline)] pt-5 space-y-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
+            <div key={selectedEvent.id} className="fr-page-dissolve space-y-5">
+              {/* Top Summary + 5-Stage Pipeline Card */}
+              <div className="fr-card p-6 space-y-5">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0 space-y-1.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h2 className="text-[15px] font-mono font-semibold text-[var(--text-primary)] break-all">
-                        {selectedEvent.id}
+                      <h2 className="text-[18px] font-mono font-semibold text-[var(--text-primary)] break-all">
+                        {extractEventType(selectedEvent.rawBody) ?? selectedEvent.id}
                       </h2>
                       <StatusBadge status={selectedEvent.status} />
                       <StatusBadge status={selectedEvent.signatureStatus} />
                     </div>
-                    <div className="mt-1 text-[12px] text-[var(--text-secondary)] font-mono break-all">
-                      {selectedEvent.endpoint.name} (/api/ingest/{selectedEvent.endpoint.slug})
+                    <div className="text-[12.5px] text-[var(--text-secondary)] font-mono break-all">
+                      {selectedEvent.endpoint.name} · POST /api/ingest/{selectedEvent.endpoint.slug}
                     </div>
                   </div>
-                  <div className="text-left sm:text-right text-[11px] font-mono text-[var(--text-muted)] space-y-0.5 break-all">
-                    <div>Received: {new Date(selectedEvent.receivedAt).toISOString()}</div>
-                    <div>Source IP: {selectedEvent.sourceIp || "unknown"}</div>
-                    <div>Idempotency key: {selectedEvent.idempotencyKey || "none"}</div>
+
+                  <div className="flex flex-wrap gap-2 text-[11.5px] font-mono">
+                    <span className="px-3 py-1 rounded-full bg-[#f4f5f7] text-[var(--text-secondary)]">
+                      ID: {selectedEvent.id.slice(0, 14)}
+                    </span>
+                    <span className="px-3 py-1 rounded-full bg-[#f4f5f7] text-[var(--text-secondary)]">
+                      {formatTimeHms(selectedEvent.receivedAt)}
+                    </span>
+                    {selectedEvent.idempotencyKey && (
+                      <span className="px-3 py-1 rounded-full bg-[#eff6ff] text-[#2563eb]">
+                        Key: {selectedEvent.idempotencyKey}
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                {/* Packet path stepper: Receive -> Verify -> Route -> Retry -> Dead letter */}
-                <div
+                {/* Zentra 5-Stage Pipeline Strip */}
+                <ol
                   aria-label="Delivery path"
-                  className="border-y border-[var(--border-hairline)] py-3"
+                  className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 list-none p-0 m-0"
                 >
-                  <ol className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                    {buildPacketPath(selectedEvent).map((step, index, all) => (
-                      <li
-                        key={step.key}
-                        className="relative flex flex-col gap-1 min-w-0"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span
-                            aria-hidden="true"
-                            className={`w-2 h-2 rounded-full shrink-0 ${STEP_TONE_DOT[step.tone]}`}
-                          />
-                          <span className="text-[12px] font-semibold text-[var(--text-primary)] truncate">
-                            {step.label}
-                          </span>
-                          {index < all.length - 1 && (
-                            <span
-                              aria-hidden="true"
-                              className="hidden sm:block flex-1 h-px bg-[var(--border-hairline)]"
-                            />
-                          )}
-                        </div>
-                        <span
-                          className={`pl-4 text-[12px] ${STEP_TONE_TEXT[step.tone]}`}
-                        >
-                          {step.stateLabel}
+                  {buildPacketPath(selectedEvent).map((step) => (
+                    <li
+                      key={step.key}
+                      className={`rounded-[14px] border p-3 space-y-1.5 ${STEP_BG[step.tone]}`}
+                    >
+                      <div className="flex items-center justify-between gap-1.5">
+                        <span className="text-[12px] font-semibold text-[var(--text-primary)] truncate">
+                          {step.label}
                         </span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
+                        <span className={`w-2 h-2 rounded-full shrink-0 ${STEP_BAR[step.tone]}`} />
+                      </div>
+                      <div className={`text-[11.5px] font-medium truncate ${STEP_TEXT[step.tone]}`}>
+                        {step.stateLabel}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
 
                 {replayFeedback && (
-                  <div className="px-3 py-2 text-[12px] bg-[var(--bg-inset)] text-[var(--status-delivered)] rounded-[var(--radius-control)]">
+                  <div className="fr-handoff-in px-4 py-2.5 text-[12.5px] font-medium bg-[#ecfdf3] border border-[#bbf7d0] text-[#15803d] rounded-[14px]">
                     {replayFeedback}
                   </div>
                 )}
               </div>
 
-              {/* Delivery attempts timeline */}
-              <div className="border-t border-[var(--border-hairline)]">
-                <div className="py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
-                  <h3 className="text-[12px] font-semibold text-[var(--text-primary)]">
+              {/* Delivery Attempts Card */}
+              <div className="fr-card overflow-hidden">
+                <div className="px-6 py-4 border-b border-[var(--border-hairline)] flex items-center justify-between">
+                  <h3 className="text-[15px] font-medium text-[var(--text-primary)]">
                     Delivery attempts ({selectedEvent.deliveries.length})
                   </h3>
+                  <span className="text-[12px] font-mono text-[var(--text-muted)]">
+                    Source IP: {selectedEvent.sourceIp || "local"}
+                  </span>
                 </div>
 
                 {selectedEvent.deliveries.length === 0 ? (
-                  <div className="py-4 text-[13px] text-[var(--text-secondary)]">
+                  <div className="p-6 text-[13.5px] text-[var(--text-secondary)]">
                     {selectedEvent.status === "REJECTED"
                       ? "Event was rejected at ingest due to signature verification; no deliveries were queued."
                       : "No active destinations matched this event's filter rules."}
                   </div>
                 ) : (
-                  <div className="divide-y divide-[var(--border-hairline)]">
+                  <div className="p-5 space-y-4">
                     {selectedEvent.deliveries.map((del) => {
                       const showNextAttempt =
                         del.status === "RETRYING" || del.status === "PENDING";
                       return (
-                        <div key={del.id} className="py-4 space-y-3">
-                          <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div
+                          key={del.id}
+                          className="rounded-[18px] bg-[#f8f9fb] border border-[var(--border-hairline)] overflow-hidden"
+                        >
+                          <div className="p-4 sm:px-5 flex flex-wrap items-start justify-between gap-3 bg-white border-b border-[var(--border-hairline)]">
                             <div className="min-w-0 space-y-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-[13px] font-semibold text-[var(--text-primary)]">
+                                <span className="text-[14px] font-semibold text-[var(--text-primary)]">
                                   {del.destination.name}
                                 </span>
                                 <StatusBadge
                                   status={del.status}
                                   code={del.lastStatusCode}
                                 />
-                                {del.destination.isSimulated && !del.destination.name.includes("Local Simulation") && (
-                                  <span className="text-[12px] text-[var(--text-muted)]">
-                                    Local simulation
-                                  </span>
-                                )}
                               </div>
-                              <div className="text-[11px] font-mono text-[var(--text-secondary)] break-all">
+                              <div className="text-[11.5px] font-mono text-[var(--text-secondary)] break-all">
                                 POST {del.destination.url}
                               </div>
                               <div className="text-[11px] font-mono text-[var(--text-muted)] break-all">
-                                Idempotency key {del.idempotencyKey} · Attempts {del.attemptCount}/{del.maxAttempts}
+                                Attempts {del.attemptCount}/{del.maxAttempts}
                                 {del.replayCount > 0 ? ` · Replays: ${del.replayCount}` : ""}
                                 {showNextAttempt
                                   ? ` · Next attempt: ${formatTimeHms(del.nextAttemptAt)}`
@@ -736,58 +643,48 @@ export function InspectorClient({
                               </div>
                             </div>
 
-                            <div className="flex flex-col items-end gap-1 shrink-0">
-                              <ProgressButton
-                                type="button"
-                                busy={replayingId === del.id}
-                                busyLabel="Replaying..."
-                                disabled={del.status === "PROCESSING"}
-                                onClick={() => void handleReplay(del.id)}
-                                className="px-3.5 py-1.5 text-[12px] font-semibold bg-[var(--primary-bg)] hover:bg-[var(--primary-hover)] text-[var(--primary-text)] rounded-[var(--radius-control)] shrink-0"
-                              >
-                                Replay delivery
-                              </ProgressButton>
-                              {del.status === "PROCESSING" && (
-                                <span className="text-[11px] text-[var(--text-muted)]">
-                                  Delivery in progress, replay unlocks when it finishes.
-                                </span>
-                              )}
-                            </div>
+                            <ProgressButton
+                              type="button"
+                              busy={replayingId === del.id}
+                              busyLabel="Replaying..."
+                              disabled={del.status === "PROCESSING"}
+                              onClick={() => void handleReplay(del.id)}
+                              className="h-9 px-4 rounded-full text-[12.5px] font-semibold bg-[#141518] hover:bg-[#27292f] text-white shrink-0"
+                            >
+                              Replay delivery →
+                            </ProgressButton>
                           </div>
 
                           {del.lastError && del.status !== "DELIVERED" && (
-                            <div className="px-3 py-2 text-[12px] font-mono bg-[var(--bg-inset)] text-[var(--status-failed)] rounded-[var(--radius-control)]">
+                            <div className="mx-4 mt-3 px-3.5 py-2 text-[12px] font-mono bg-[#fff1f2] border border-[#fecdd3] text-[#e11d48] rounded-[12px]">
                               Last error: {del.lastError}
                             </div>
                           )}
 
                           {del.attempts.length > 0 && (
-                            <div className="border-y border-[var(--border-hairline)] overflow-x-auto">
-                              <table className="fr-table w-full text-left border-collapse text-[11px]">
+                            <div className="overflow-x-auto">
+                              <table className="fr-table w-full text-left border-collapse text-[12px]">
                                 <thead>
-                                  <tr className="border-b border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-muted)]">
-                                    <th className="py-1.5 px-2.5 font-medium text-right w-10">#</th>
-                                    <th className="py-1.5 px-2.5 font-medium">Mode</th>
-                                    <th className="py-1.5 px-2.5 font-medium">Status</th>
-                                    <th className="py-1.5 px-2.5 font-medium text-right">Latency</th>
-                                    <th className="py-1.5 px-2.5 font-medium text-right">Time</th>
-                                    <th className="py-1.5 px-2.5 font-medium">Response / Error</th>
+                                  <tr className="border-b border-[var(--border-hairline)] text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--text-muted)]">
+                                    <th className="py-2.5 px-3 text-right w-10">#</th>
+                                    <th className="py-2.5 px-3">Mode</th>
+                                    <th className="py-2.5 px-3">Status</th>
+                                    <th className="py-2.5 px-3 text-right">Latency</th>
+                                    <th className="py-2.5 px-3 text-right">Time</th>
+                                    <th className="py-2.5 px-3">Response</th>
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[var(--border-hairline)] font-mono">
+                                <tbody className="divide-y divide-[var(--border-hairline)] font-mono text-[11.5px]">
                                   {del.attempts.map((att) => (
-                                    <tr
-                                      key={att.id}
-                                      className="hover:bg-[var(--bg-surface)]"
-                                    >
-                                      <td className="py-1.5 px-2.5 text-right tabular-nums text-[var(--text-primary)]">
+                                    <tr key={att.id} className="hover:bg-white transition-colors">
+                                      <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-primary)]">
                                         {att.attemptNumber}
                                       </td>
-                                      <td className="py-1.5 px-2.5 text-[var(--text-secondary)]">
+                                      <td className="py-2.5 px-3 text-[var(--text-secondary)]">
                                         {att.isReplay ? "Replay" : "Auto"}
                                       </td>
                                       <td
-                                        className={`py-1.5 px-2.5 font-medium whitespace-nowrap ${
+                                        className={`py-2.5 px-3 font-semibold whitespace-nowrap ${
                                           att.success
                                             ? "text-[var(--status-delivered)]"
                                             : "text-[var(--status-failed)]"
@@ -795,13 +692,13 @@ export function InspectorClient({
                                       >
                                         {formatHttpStatusWithWord(att.responseStatus)}
                                       </td>
-                                      <td className="py-1.5 px-2.5 text-right tabular-nums text-[var(--text-secondary)]">
+                                      <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-secondary)]">
                                         {att.durationMs}ms
                                       </td>
-                                      <td className="py-1.5 px-2.5 text-right tabular-nums text-[var(--text-muted)] whitespace-nowrap">
+                                      <td className="py-2.5 px-3 text-right tabular-nums text-[var(--text-muted)] whitespace-nowrap">
                                         {formatTimeHms(att.attemptedAt)}
                                       </td>
-                                      <td className="py-1.5 px-2.5 text-[var(--text-secondary)] max-w-[340px] truncate">
+                                      <td className="py-2.5 px-3 text-[var(--text-secondary)] max-w-[340px] truncate">
                                         {att.responseBodySnippet || att.errorMessage || "-"}
                                       </td>
                                     </tr>
@@ -817,43 +714,61 @@ export function InspectorClient({
                 )}
               </div>
 
-              {/* Payload and headers in mono inset panels */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="border-t border-[var(--border-hairline)]">
-                  <div className="py-2 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
-                    <span className="text-[12px] font-semibold text-[var(--text-primary)]">
+              {/* Payload & Headers Cards side by side */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="fr-card overflow-hidden flex flex-col">
+                  <div className="px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between gap-2">
+                    <span className="text-[14px] font-medium text-[var(--text-primary)]">
                       Inbound payload
                     </span>
-                    <SegmentedControl
-                      ariaLabel="Payload format"
-                      options={[
-                        { value: "formatted", label: "Formatted" },
-                        { value: "raw", label: "Raw" },
-                      ]}
-                      value={showRawBody ? "raw" : "formatted"}
-                      onChange={(next) => setShowRawBody(next === "raw")}
-                    />
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleCopyPayload}
+                        className="px-2.5 py-1 rounded-full bg-[#f4f5f7] hover:bg-[#e5e8ee] text-[11.5px] font-medium text-[var(--text-secondary)] cursor-pointer"
+                      >
+                        {copiedPayload ? "Copied" : "Copy"}
+                      </button>
+                      <SegmentedControl
+                        ariaLabel="Payload format"
+                        options={[
+                          { value: "formatted", label: "Formatted" },
+                          { value: "raw", label: "Raw" },
+                        ]}
+                        value={showRawBody ? "raw" : "formatted"}
+                        onChange={(next) => setShowRawBody(next === "raw")}
+                      />
+                    </div>
                   </div>
-                  <pre className="p-3.5 text-[11px] font-mono text-[var(--text-primary)] overflow-x-auto max-h-72 leading-relaxed bg-[var(--bg-inset)]">
+                  <pre
+                    data-lenis-prevent
+                    className="p-4 text-[12px] font-mono text-[var(--text-primary)] overflow-auto max-h-72 leading-relaxed bg-[#f8f9fb] flex-1 m-0"
+                  >
                     {showRawBody
                       ? selectedEvent.rawBody
                       : prettyJson(selectedEvent.rawBody)}
                   </pre>
                 </div>
 
-                <div className="border-t border-[var(--border-hairline)]">
-                  <div className="py-2 border-b border-[var(--border-hairline)]">
-                    <span className="text-[12px] font-semibold text-[var(--text-primary)]">
+                <div className="fr-card overflow-hidden flex flex-col">
+                  <div className="px-5 py-3.5 border-b border-[var(--border-hairline)] flex items-center justify-between">
+                    <span className="text-[14px] font-medium text-[var(--text-primary)]">
                       Inbound headers
                     </span>
+                    <span className="text-[11.5px] font-mono text-[var(--text-muted)]">
+                      Sanitized
+                    </span>
                   </div>
-                  <div className="divide-y divide-[var(--border-hairline)] max-h-72 overflow-y-auto text-[11px] font-mono bg-[var(--bg-inset)]">
+                  <div
+                    data-lenis-prevent
+                    className="divide-y divide-[var(--border-hairline)] max-h-72 overflow-y-auto text-[11.5px] font-mono bg-[#f8f9fb] flex-1"
+                  >
                     {parseHeaders(selectedEvent.headersJson).map(([key, val]) => (
-                      <div
-                        key={key}
-                        className="px-3.5 py-2 grid grid-cols-12 gap-2 odd:bg-transparent "
-                      >
-                        <span className="col-span-5 text-[var(--text-secondary)] truncate" title={key}>
+                      <div key={key} className="px-5 py-2.5 grid grid-cols-12 gap-2">
+                        <span
+                          className="col-span-5 text-[var(--text-secondary)] truncate"
+                          title={key}
+                        >
                           {key}
                         </span>
                         <span className="col-span-7 text-[var(--text-primary)] break-all">
@@ -864,7 +779,7 @@ export function InspectorClient({
                   </div>
                 </div>
               </div>
-            </>
+            </div>
           )}
         </section>
       </div>

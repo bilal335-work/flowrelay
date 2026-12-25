@@ -1,0 +1,73 @@
+[
+  {
+    "title": "Console",
+    "links": [
+      { "text": "Dashboard", "href": "/dashboard" },
+      { "text": "Event inspector", "href": "/events" },
+      { "text": "Dead letters", "href": "/dead-letters" },
+      { "text": "Endpoints", "href": "/endpoints" },
+      { "text": "Test sender", "href": "/test-sender" },
+      { "text": "Sign in", "href": "/login" }
+    ]
+  },
+  {
+    "title": "Capabilities",
+    "links": [
+      { "text": "HMAC-SHA256 verification", "href": "#ingest" },
+      { "text": "Idempotency keys", "href": "#ingest" },
+      { "text": "Dot-path filter rules", "href": "#routing" },
+      { "text": "Merge & mapped-only JSON", "href": "#routing" },
+      { "text": "Exponential backoff", "href": "#delivery" },
+      { "text": "Atomic SQLite locking", "href": "#delivery" },
+      { "text": "One-click replay", "href": "#recovery" },
+      { "text": "SSRF DNS guard", "href": "#resources" }
+    ]
+  },
+  {
+    "title": "Demo Sandbox",
+    "links": [
+      { "text": "Northfield Millwork", "href": "#demo" },
+      { "text": "Ledger Receiver (200)", "href": "#demo" },
+      { "text": "Shop Floor Sync (503 retry)", "href": "#demo" },
+      { "text": "Legacy ERP (502 DLQ)", "href": "#demo" }
+    ]
+  },
+  {
+    "title": "Architecture",
+    "links": [
+      { "text": "SQLite + WAL mode", "href": "#resources" },
+      { "text": "In-process polling worker", "href": "#delivery" },
+      { "text": "Standalone CLI worker", "href": "#delivery" },
+      { "text": "64 KB response cap", "href": "#resources" },
+      { "text": "Single-node scope", "href": "#resources" }
+    ]
+  },
+  {
+    "title": "Stack",
+    "links": [
+      { "text": "Next.js App Router", "href": "#resources" },
+      { "text": "TypeScript", "href": "#resources" },
+      { "text": "Prisma ORM", "href": "#resources" },
+      { "text": "Vitest unit tests", "href": "#resources" },
+      { "text": "scrypt + HttpOnly auth", "href": "#resources" }
+    ]
+  },
+  {
+    "title": "Receivers",
+    "links": [
+      { "text": "/api/ingest/:slug", "href": "#ingest" },
+      { "text": "/api/demo/receivers/ledger", "href": "#demo" },
+      { "text": "/api/demo/receivers/shop-floor", "href": "#demo" },
+      { "text": "/api/demo/receivers/legacy-erp", "href": "#demo" },
+      { "text": "/api/test-sender", "href": "/test-sender" }
+    ]
+  },
+  {
+    "title": "Project",
+    "links": [
+      { "text": "Live demo workspace", "href": "/login" },
+      { "text": "MIT License", "href": "#footer" },
+      { "text": "Payload playground", "href": "#playground" }
+    ]
+  }
+]
